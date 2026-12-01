@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-Cx63z2Pk.js`).then(o=>o.ConciliationsComponent)}];export{t as CONCILIATIONS_ROUTES};

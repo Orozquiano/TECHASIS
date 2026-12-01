@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-n70hWpSz.js`).then(o=>o.NewServiceComponent)}];export{t as NEW_SERVICE_ROUTES};

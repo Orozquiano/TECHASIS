@@ -3,6 +3,10 @@
   gap: 16px;
 }
 
+app-geo-catalog-section {
+  display: contents;
+}
+
 .admin_hero {
   padding: 4px 0 8px;
 }
@@ -16,9 +20,13 @@
 
 .admin_section-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 240px) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
+
+  &:has(.search-input) {
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 240px) auto;
+  }
 }
 
 .admin_toggle {
@@ -193,7 +201,8 @@
 }
 
 @media (max-width: 800px) {
-  .admin_section-header {
+  .admin_section-header,
+  .admin_section-header:has(.search-input) {
     grid-template-columns: 1fr;
   }
 }

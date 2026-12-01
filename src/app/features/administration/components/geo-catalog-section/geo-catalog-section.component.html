@@ -1,0 +1,215 @@
+@if (notice()) {
+  <p class="form-error">{{ notice() }}</p>
+}
+
+<section class="admin_section">
+  <header class="admin_section-header">
+    <button class="admin_toggle" type="button" (click)="toggle('country')">
+      <span class="admin_chevron" [class.is-open]="openMap().country" aria-hidden="true"></span>
+      <h2>Países</h2>
+    </button>
+    <button class="btn-primary" type="button" (click)="openModal('country')">Crear</button>
+  </header>
+  <div class="admin_panel" [class.is-open]="openMap().country">
+    <div class="admin_panel_inner">
+      <div class="admin_grid">
+        @for (item of countries(); track item.id) {
+          <article class="admin_item">
+            <div class="admin_item-info">
+              <strong>{{ item.nombre }}</strong>
+              <small>Código {{ item.codigo }} · {{ item.activo ? 'Activo' : 'Inactivo' }}</small>
+            </div>
+            <div class="admin_item-actions">
+              <button type="button" (click)="openModal('country', item.id)">Editar</button>
+              <button type="button" class="is-danger" (click)="remove('country', item.id)">Eliminar</button>
+            </div>
+          </article>
+        } @empty {
+          <p class="admin_empty">No hay países registrados.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="admin_section">
+  <header class="admin_section-header">
+    <button class="admin_toggle" type="button" (click)="toggle('department')">
+      <span class="admin_chevron" [class.is-open]="openMap().department" aria-hidden="true"></span>
+      <h2>Departamentos</h2>
+    </button>
+    <button class="btn-primary" type="button" (click)="openModal('department')">Crear</button>
+  </header>
+  <div class="admin_panel" [class.is-open]="openMap().department">
+    <div class="admin_panel_inner">
+      <div class="admin_grid">
+        @for (item of departments(); track item.id) {
+          <article class="admin_item">
+            <div class="admin_item-info">
+              <strong>{{ item.nombre }}</strong>
+              <small>{{ item.pais.nombre }} · Código {{ item.codigo }}</small>
+            </div>
+            <div class="admin_item-actions">
+              <button type="button" (click)="openModal('department', item.id)">Editar</button>
+              <button type="button" class="is-danger" (click)="remove('department', item.id)">Eliminar</button>
+            </div>
+          </article>
+        } @empty {
+          <p class="admin_empty">No hay departamentos registrados.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="admin_section">
+  <header class="admin_section-header">
+    <button class="admin_toggle" type="button" (click)="toggle('city')">
+      <span class="admin_chevron" [class.is-open]="openMap().city" aria-hidden="true"></span>
+      <h2>Ciudades</h2>
+    </button>
+    <button class="btn-primary" type="button" (click)="openModal('city')">Crear</button>
+  </header>
+  <div class="admin_panel" [class.is-open]="openMap().city">
+    <div class="admin_panel_inner">
+      <div class="admin_grid">
+        @for (item of cities(); track item.id) {
+          <article class="admin_item">
+            <div class="admin_item-info">
+              <strong>{{ item.nombre }}</strong>
+              <small>{{ item.departamento.nombre }} · DANE {{ item.codigoDane }}</small>
+            </div>
+            <div class="admin_item-actions">
+              <button type="button" (click)="openModal('city', item.id)">Editar</button>
+              <button type="button" class="is-danger" (click)="remove('city', item.id)">Eliminar</button>
+            </div>
+          </article>
+        } @empty {
+          <p class="admin_empty">No hay ciudades registradas.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="admin_section">
+  <header class="admin_section-header">
+    <button class="admin_toggle" type="button" (click)="toggle('zone')">
+      <span class="admin_chevron" [class.is-open]="openMap().zone" aria-hidden="true"></span>
+      <h2>Zonas</h2>
+    </button>
+    <button class="btn-primary" type="button" (click)="openModal('zone')">Crear</button>
+  </header>
+  <div class="admin_panel" [class.is-open]="openMap().zone">
+    <div class="admin_panel_inner">
+      @if (zonesContractPending) {
+        <p class="admin_empty">Contrato pendiente: faltan los endpoints de zonas en la colección de Postman.</p>
+      } @else {
+        <div class="admin_grid">
+          @for (item of zones(); track item.id) {
+            <article class="admin_item">
+              <div class="admin_item-info">
+                <strong>{{ item.nombre }}</strong>
+                <small>{{ cityName(item.ciudadId) }} · Código {{ item.codigo }}</small>
+              </div>
+              <div class="admin_item-actions">
+                <button type="button" (click)="openModal('zone', item.id)">Editar</button>
+                <button type="button" class="is-danger" (click)="remove('zone', item.id)">Eliminar</button>
+              </div>
+            </article>
+          } @empty {
+            <p class="admin_empty">No hay zonas registradas.</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="admin_section">
+  <header class="admin_section-header">
+    <button class="admin_toggle" type="button" (click)="toggle('subzone')">
+      <span class="admin_chevron" [class.is-open]="openMap().subzone" aria-hidden="true"></span>
+      <h2>Subzonas</h2>
+    </button>
+    <button class="btn-primary" type="button" (click)="openModal('subzone')">Crear</button>
+  </header>
+  <div class="admin_panel" [class.is-open]="openMap().subzone">
+    <div class="admin_panel_inner">
+      @if (zonesContractPending) {
+        <p class="admin_empty">Contrato pendiente: faltan los endpoints de subzonas en la colección de Postman.</p>
+      } @else {
+        <div class="admin_grid">
+          @for (item of subzones(); track item.id) {
+            <article class="admin_item">
+              <div class="admin_item-info">
+                <strong>{{ item.nombre }}</strong>
+                <small>{{ zoneName(item.zonaId) }} · Código {{ item.codigo }}</small>
+              </div>
+              <div class="admin_item-actions">
+                <button type="button" (click)="openModal('subzone', item.id)">Editar</button>
+                <button type="button" class="is-danger" (click)="remove('subzone', item.id)">Eliminar</button>
+              </div>
+            </article>
+          } @empty {
+            <p class="admin_empty">No hay subzonas registradas.</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<app-modal [isOpen]="modalKind() !== null" [title]="modalTitle()" (closed)="closeModal()">
+  <form class="form-container" (ngSubmit)="save()">
+    @if (modalKind() && modalKind() !== 'country') {
+      <div class="form-group">
+        <label for="geo-parent">{{ parentLabel() }}</label>
+        <app-select
+          inputId="geo-parent"
+          placeholder="— Selecciona —"
+          [options]="parentOptions()"
+          [ngModel]="parentId()"
+          (ngModelChange)="parentId.set($event)"
+          name="geoParent"
+        />
+      </div>
+    }
+    <div class="form-group">
+      <label for="geo-name">Nombre *</label>
+      <input
+        id="geo-name"
+        type="text"
+        [ngModel]="nombre()"
+        (ngModelChange)="nombre.set($event)"
+        name="geoName"
+      />
+    </div>
+    <div class="form-group">
+      <label for="geo-code">{{ codeLabel() }}</label>
+      <input
+        id="geo-code"
+        type="text"
+        [ngModel]="codigo()"
+        (ngModelChange)="codigo.set($event)"
+        name="geoCode"
+      />
+    </div>
+    @if (editingId()) {
+      <label class="checkbox-label" for="geo-active">
+        <input
+          id="geo-active"
+          type="checkbox"
+          [ngModel]="activo()"
+          (ngModelChange)="activo.set($event)"
+          name="geoActive"
+        />
+        Activo
+      </label>
+    }
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="closeModal()" [disabled]="saving()">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="saving()">{{ editingId() ? 'Actualizar' : 'Guardar' }}</button>
+    </div>
+  </form>
+</app-modal>

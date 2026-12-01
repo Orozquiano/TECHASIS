@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type {
+  BaseRate,
   Insurance,
   ServiceStatus,
   Telefono,
@@ -23,6 +24,7 @@ import {
   formatDateLabel,
   requiresManualValue,
 } from '../../../../core/operations/operation.logic';
+import { GeoCatalogService } from '../../../administration/services/geo-catalog.service';
 import { NewServiceService } from '../../services/new-service.service';
 
 /**
@@ -46,6 +48,7 @@ export class NewServiceComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly newServiceService = inject(NewServiceService);
   private readonly catalog = inject(OperationCatalogService);
+  private readonly geo = inject(GeoCatalogService);
 
   /**
    * @description El listado reciente no tiene endpoint. En demo se muestran datos locales.
@@ -76,6 +79,11 @@ export class NewServiceComponent implements OnInit {
    * @description Aseguradoras disponibles.
    */
   protected readonly aseguradoraLista = signal<Insurance[]>([]);
+
+  /**
+   * @description Tarifas base recibidas en los parámetros iniciales.
+   */
+  protected readonly tarifasBaseLista = signal<BaseRate[]>([]);
 
   /**
    * @description Mensaje de error de carga o validación.
@@ -144,6 +152,30 @@ export class NewServiceComponent implements OnInit {
   );
 
   /**
+   * @description Zonas disponibles para el selector de ruta.
+   */
+  protected readonly zonaOptions = computed<SelectOption[]>(() =>
+    this.geo.zones().map((zona) => ({ value: String(zona.id), label: zona.nombre })),
+  );
+
+  /**
+   * @description Subzonas disponibles para el selector de ruta.
+   */
+  protected readonly subzonaOptions = computed<SelectOption[]>(() =>
+    this.geo.subzones().map((sub) => ({ value: String(sub.id), label: sub.nombre })),
+  );
+
+  /**
+   * @description Tarifas base disponibles para referencia en el servicio.
+   */
+  protected readonly tarifaBaseOptions = computed<SelectOption[]>(() =>
+    this.tarifasBaseLista().map((tarifa) => ({
+      value: String(tarifa.id),
+      label: `${tarifa.aseguradora.nombre} · ${tarifa.descripcion} ($ ${tarifa.valor.toLocaleString('es-CO')})`,
+    })),
+  );
+
+  /**
    * @description Tipos de vehículo del servicio.
    */
   protected readonly tipoVehiculoOptions: SelectOption[] = [
@@ -195,7 +227,11 @@ export class NewServiceComponent implements OnInit {
     aseguradoraOtro: [''],
     operadoraIke: [''],
     ciudadDestino: ['', Validators.required],
+    zonaId: [''],
+    subzonaId: [''],
     tipoVehiculo: [''],
+    pesoVehiculoKg: [null as number | null],
+    tarifaBaseId: [''],
     kmNormal: [0],
     kmZonaRoja: [0],
     otroConcepto: [''],
@@ -262,6 +298,7 @@ export class NewServiceComponent implements OnInit {
         this.gruasLista.set(data.gruas);
         this.estadoServicioLista.set(data.estadosServicio);
         this.aseguradoraLista.set(data.aseguradoras);
+        this.tarifasBaseLista.set(data.tarifasBase ?? []);
         this.catalogsReady.set(true);
       },
       error: (err: unknown) => {
@@ -358,6 +395,46 @@ export class NewServiceComponent implements OnInit {
 
     this.saving.set(true);
     this.errorMessage.set(null);
+
+    if (!this.contractPending) {
+      const raw = this.serviceForm.getRawValue();
+      const tecnicoId = Number(raw.tecnicoSel) || 0;
+      const tecnico = this.tecnicosLista().find((t) => t.id === tecnicoId);
+      const tarifaBase = this.tarifasBaseLista().find((t) => String(t.id) === raw.tarifaBaseId);
+      const created = this.catalog.addDemoService({
+        fecha: raw.fechaServicio ?? '',
+        hora: raw.horaServicio ?? '',
+        asegurado: raw.nombreAsegurado ?? '',
+        aseguradora: raw.aseguradora === 'OTRO' ? (raw.aseguradoraOtro || 'OTRO') : (raw.aseguradora ?? ''),
+        tecnicoId,
+        tecnicoNombre: tecnico
+          ? `${tecnico.primerNombre} ${tecnico.primerApellido}`
+          : (raw.tecnicoOtro || 'Sin asignar'),
+        estado: 'pendiente',
+        autorizacion: raw.numAutorizacion ?? '',
+        origen: raw.origen ?? '',
+        destino: raw.destino ?? '',
+        ciudad: raw.ciudadDestino ?? '',
+        tipoServicio: raw.tipoServicio ?? 'GRUA',
+        placa: raw.placaVehiculo ?? '',
+        telefono: raw.telefonoSel === 'OTRO (Pegar número)' ? (raw.telefonoOtro ?? '') : (raw.telefonoSel ?? ''),
+        valorAseguradora: (tarifaBase?.valor ?? 0) + Number(raw.otroValor ?? 0),
+        valorTecnico: Number(raw.tarifaTecnicoOtro ?? 0),
+        numFactura: raw.numFactura || null,
+        estadoFactura: raw.estadoFactura || 'NO FACTURADO',
+        observaciones: raw.observaciones ?? '',
+        evidencias: [],
+        fechaCierre: null,
+      });
+      this.saving.set(false);
+      this.infoMessage.set(
+        created
+          ? `Servicio ${created.registro} guardado en la simulación demo.`
+          : 'No se pudo guardar el servicio en demo.',
+      );
+      return;
+    }
+
     this.newServiceService.saveService().subscribe({
       error: (err: unknown) => {
         this.errorMessage.set(

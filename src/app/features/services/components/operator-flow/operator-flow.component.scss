@@ -1,0 +1,67 @@
+.op_flow {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.op_head h3 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.op_head small {
+  color: var(--muted);
+}
+
+.op_steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.op_steps button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--fill-secondary);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--brand-fill);
+    color: var(--brand-on-fill);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-secondary);
+    outline-offset: 2px;
+  }
+}
+
+.op_body {
+  display: grid;
+  gap: 10px;
+}
+
+.op_canvas {
+  width: 100%;
+  height: 140px;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.op_files {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

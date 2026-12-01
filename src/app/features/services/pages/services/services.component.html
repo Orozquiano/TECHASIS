@@ -116,6 +116,11 @@
           </div>
           <button class="btn-primary" type="button" (click)="saveNote()" [disabled]="busy()">Guardar observación</button>
 
+          <app-operator-flow
+            [contractPending]="contractPending"
+            (completed)="onOperatorFlowCompleted($event)"
+          />
+
           @if (pendingAction()) {
             <p class="ops_note">Confirma la operación. No se envía hasta que aceptes.</p>
             <div class="ops_actions">

@@ -8,3 +8,4 @@ export * from './new-service.model';
 export * from './operation.model';
 export * from './menu.model';
 export * from './base-rate.model';
+export * from './geo-catalog.model';

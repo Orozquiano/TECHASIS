@@ -1,0 +1,95 @@
+<section class="op_flow">
+  <header class="op_head">
+    <h3>Flujo guiado del operario</h3>
+    @if (contractPending) {
+      <small>Contrato pendiente: los pasos se muestran en vista previa sin envío al backend.</small>
+    }
+  </header>
+
+  <nav class="op_steps" aria-label="Pasos del operario">
+    <button type="button" [class.is-active]="step() === 1" (click)="goTo(1)">1. Origen</button>
+    <button type="button" [class.is-active]="step() === 2" (click)="goTo(2)">2. Anomalías</button>
+    <button type="button" [class.is-active]="step() === 3" (click)="goTo(3)">3. Firma</button>
+    <button type="button" [class.is-active]="step() === 4" (click)="goTo(4)">4. Destino</button>
+  </nav>
+
+  @if (step() === 1) {
+    <div class="op_body">
+      <div class="form-group">
+        <label for="op-origin">Fotos de origen</label>
+        <input id="op-origin" type="file" accept="image/*" multiple (change)="onPhotos('origin', $event)" />
+      </div>
+      @if (originPhotos().length) {
+        <ul class="op_files">
+          @for (name of originPhotos(); track name) {
+            <li>{{ name }}</li>
+          }
+        </ul>
+      }
+      <div class="ops_actions">
+        <button class="btn-primary" type="button" (click)="goTo(2)">Siguiente: anomalías</button>
+      </div>
+    </div>
+  }
+
+  @if (step() === 2) {
+    <div class="op_body">
+      <div class="form-group">
+        <label for="op-anom">Anomalías encontradas</label>
+        <textarea
+          id="op-anom"
+          rows="3"
+          placeholder="Describe golpes, rayones o novedades antes del traslado"
+          [ngModel]="anomalies()"
+          (ngModelChange)="anomalies.set($event)"
+        ></textarea>
+      </div>
+      <div class="ops_actions">
+        <button class="btn-secondary" type="button" (click)="goTo(1)">Anterior</button>
+        <button class="btn-primary" type="button" (click)="goTo(3)">Siguiente: firma</button>
+      </div>
+    </div>
+  }
+
+  @if (step() === 3) {
+    <div class="op_body">
+      <label for="op-sign">Firma del cliente</label>
+      <canvas
+        #signatureCanvas
+        id="op-sign"
+        class="op_canvas"
+        width="340"
+        height="140"
+        (pointerdown)="startDraw($event)"
+        (pointermove)="moveDraw($event)"
+        (pointerup)="endDraw()"
+        (pointerleave)="endDraw()"
+      ></canvas>
+      <div class="ops_actions">
+        <button class="btn-secondary" type="button" (click)="clearSignature()">Limpiar firma</button>
+        <button class="btn-secondary" type="button" (click)="goTo(2)">Anterior</button>
+        <button class="btn-primary" type="button" (click)="goTo(4)">Siguiente: destino</button>
+      </div>
+    </div>
+  }
+
+  @if (step() === 4) {
+    <div class="op_body">
+      <div class="form-group">
+        <label for="op-dest">Fotos de destino</label>
+        <input id="op-dest" type="file" accept="image/*" multiple (change)="onPhotos('destination', $event)" />
+      </div>
+      @if (destinationPhotos().length) {
+        <ul class="op_files">
+          @for (name of destinationPhotos(); track name) {
+            <li>{{ name }}</li>
+          }
+        </ul>
+      }
+      <div class="ops_actions">
+        <button class="btn-secondary" type="button" (click)="goTo(3)">Anterior</button>
+        <button class="btn-primary" type="button" (click)="finish()">Registrar evidencias y cerrar</button>
+      </div>
+    </div>
+  }
+</section>

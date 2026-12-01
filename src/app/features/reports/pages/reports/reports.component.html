@@ -61,7 +61,49 @@
       <div class="form-group"><label for="rp-reg">Servicio</label><input id="rp-reg" [value]="registro()" (input)="setText('registro', $event)" /></div>
       <div class="form-group"><label for="rp-aut">Autorización</label><input id="rp-aut" [value]="autorizacion()" (input)="setText('autorizacion', $event)" /></div>
       <div class="form-group"><label for="rp-num">Factura</label><input id="rp-num" [value]="factura()" (input)="setText('factura', $event)" /></div>
+      <div class="form-group">
+        <label for="rp-mode">Formato de cobro</label>
+        <app-select
+          inputId="rp-mode"
+          [options]="billingModeOptions"
+          [ngModel]="billingMode()"
+          (ngModelChange)="setBillingMode($event)"
+        />
+      </div>
     </div>
+
+    <div class="ops_actions">
+      <button class="btn-primary" type="button" (click)="toggleBillingPreview()">
+        {{ showBillingPreview() ? 'Ocultar informe de cobro' : 'Generar informe de cobro' }}
+      </button>
+      @if (showBillingPreview()) {
+        <button class="btn-secondary" type="button" (click)="printBillingReport()">Imprimir / Guardar PDF</button>
+      }
+    </div>
+
+    @if (showBillingPreview()) {
+      <section class="ops_panel">
+        <h2>Informe de cobro · {{ aseguradora() || 'Todas las aseguradoras' }}</h2>
+        <p class="ops_meta">
+          <span>Rango: {{ desde() ? dateLabel(desde()) : 'Inicio' }} — {{ hasta() ? dateLabel(hasta()) : 'Hoy' }}</span>
+          <span>· Marca de agua: TECHASIS COBRO</span>
+          <span>· Modo: {{ billingMode() === 'agrupado' ? 'Agrupado' : 'Uno a uno' }}</span>
+        </p>
+        <p class="ops_note">
+          Trazabilidad GPS y generación oficial de PDF con marca de agua en backend: contrato pendiente.
+        </p>
+        @for (item of report().servicios; track item.id) {
+          <article class="ops_item">
+            <strong>{{ item.registro }} · {{ item.aseguradora }} · {{ money(item.valorAseguradora) }}</strong>
+            <span class="ops_meta">
+              <span>{{ dateLabel(item.fecha) }} · {{ item.asegurado }}</span>
+              <span>{{ item.origen }} → {{ item.destino }}</span>
+              <span>Evidencias: {{ item.evidencias.length ? item.evidencias.join(', ') : 'sin evidencias' }}</span>
+            </span>
+          </article>
+        }
+      </section>
+    }
 
     <div class="ops_metrics">
       <article class="ops_metric"><span>Servicios encontrados</span><strong>{{ report().cantidad }}</strong></article>

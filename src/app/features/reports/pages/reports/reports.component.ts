@@ -48,6 +48,24 @@ export class ReportsComponent implements OnInit {
   protected readonly factura = signal('');
 
   /**
+   * @description Modo de presentación del informe de cobro (agrupado o uno a uno).
+   */
+  protected readonly billingMode = signal<'agrupado' | 'individual'>('agrupado');
+
+  /**
+   * @description Indica si la vista previa del informe de cobro está abierta.
+   */
+  protected readonly showBillingPreview = signal(false);
+
+  /**
+   * @description Opciones del modo de informe de cobro.
+   */
+  protected readonly billingModeOptions: SelectOption[] = [
+    { value: 'agrupado', label: 'Agrupado por aseguradora' },
+    { value: 'individual', label: 'Uno a uno por servicio' },
+  ];
+
+  /**
    * @description true cuando no hay endpoint de informes.
    */
   protected readonly contractPending = this.catalog.contractPending;
@@ -191,6 +209,31 @@ export class ReportsComponent implements OnInit {
    */
   protected setText(field: 'registro' | 'autorizacion' | 'factura', event: Event): void {
     this[field].set((event.target as HTMLInputElement).value);
+  }
+
+  /**
+   * @function setBillingMode
+   * @description Cambia entre informe agrupado o uno a uno.
+   * @param mode Modo seleccionado.
+   */
+  protected setBillingMode(mode: string): void {
+    this.billingMode.set(mode === 'individual' ? 'individual' : 'agrupado');
+  }
+
+  /**
+   * @function toggleBillingPreview
+   * @description Muestra u oculta la vista previa del informe de cobro para aseguradora.
+   */
+  protected toggleBillingPreview(): void {
+    this.showBillingPreview.update((open) => !open);
+  }
+
+  /**
+   * @function printBillingReport
+   * @description Abre el diálogo de impresión del navegador para exportar el informe a PDF.
+   */
+  protected printBillingReport(): void {
+    window.print();
   }
 }
 

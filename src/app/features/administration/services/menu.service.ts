@@ -1,14 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable, throwError } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { APP_ENVIRONMENT } from '../../../core/config/app-environment';
-import { ContractPendingError } from '../../../core/http/api-error';
-import type { CreateMenuDTO, MenuListResponse, MenuSingleResponse } from '../../../core/models';
+import type { ApiResponse, CreateMenuDTO, MenuListResponse, MenuSingleResponse } from '../../../core/models';
 
 /**
  * @class MenuService
- * @description Consulta y crea ítems de menú con las rutas confirmadas en Postman.
- * Actualizar, eliminar y los parámetros no tienen un contrato utilizable.
+ * @description Gestiona el CRUD de ítems de menú con las rutas confirmadas en Postman (`/api/menu`).
  */
 @Injectable({ providedIn: 'root' })
 export class MenuService {
@@ -19,11 +17,6 @@ export class MenuService {
    * @description La colección no guarda la respuesta de GET /api/menu/parametros-menus.
    */
   readonly paramsContract = 'pending' as const;
-
-  /**
-   * @description Actualizar y eliminar apuntan en la colección a /api/user.
-   */
-  readonly writeContract = 'pending' as const;
 
   /**
    * @function getMenus
@@ -78,29 +71,29 @@ export class MenuService {
 
   /**
    * @function updateMenu
-   * @description No llama al backend: la colección usa PUT /api/user/{idMenu}.
-   * @returns Error de contrato pendiente.
+   * @description Actualiza un ítem de menú con `PUT /api/menu/{id}`.
+   * @param id Identificador del menú.
+   * @param menu Datos actualizados del menú, incluyendo `activo`.
+   * @returns Ítem actualizado.
    */
-  updateMenu(): Observable<never> {
-    return throwError(
-      () =>
-        new ContractPendingError(
-          'Contrato pendiente: actualizar menú no tiene una ruta confirmada. La colección apunta a /api/user.',
-        ),
+  updateMenu(id: number, menu: CreateMenuDTO & { activo: boolean }): Observable<MenuSingleResponse> {
+    return this.http.put<MenuSingleResponse>(`${this.env.apiUrl}/menu/${id}`, menu).pipe(
+      map((res) => {
+        if (!res.success || !res.data) {
+          throw res;
+        }
+        return res;
+      }),
     );
   }
 
   /**
    * @function deleteMenu
-   * @description No llama al backend: la colección usa DELETE /api/user/{idUsuarioCreado}.
-   * @returns Error de contrato pendiente.
+   * @description Elimina un ítem de menú con `DELETE /api/menu/{id}`.
+   * @param id Identificador del menú.
+   * @returns Respuesta de eliminación.
    */
-  deleteMenu(): Observable<never> {
-    return throwError(
-      () =>
-        new ContractPendingError(
-          'Contrato pendiente: eliminar menú no tiene una ruta confirmada. La colección apunta a /api/user.',
-        ),
-    );
+  deleteMenu(id: number): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/menu/${id}`);
   }
 }

@@ -176,6 +176,7 @@ function handleMockRequest(
         gruas: mockApiStore.vehicles,
         estadosServicio: mockApiStore.statuses,
         aseguradoras: mockApiStore.insurances.filter((item) => item.activo),
+        tarifasBase: mockApiStore.baseRates,
       }),
     );
   }
@@ -230,6 +231,29 @@ function handleMockRequest(
   const menuMatch = route.match(/^\/menu(?:\/(\d+))?$/);
   if (menuMatch && method !== 'GET') {
     return handleMenus(method, menuMatch[1] ? Number(menuMatch[1]) : null, req);
+  }
+
+  const paisMatch = route.match(/^\/pais(?:\/(\d+))?$/);
+  if (paisMatch) {
+    return handleCountries(method, paisMatch[1] ? Number(paisMatch[1]) : null, req);
+  }
+
+  if (route === '/departamento/parametros-departamentos' && method === 'GET') {
+    return respond(ok({ paises: [...demoCountries] }));
+  }
+
+  const deptoMatch = route.match(/^\/departamento(?:\/(\d+))?$/);
+  if (deptoMatch) {
+    return handleDepartments(method, deptoMatch[1] ? Number(deptoMatch[1]) : null, req);
+  }
+
+  if (route === '/ciudad/parametros-ciudades' && method === 'GET') {
+    return respond(ok({ departamentos: [...demoDepartments] }));
+  }
+
+  const ciudadMatch = route.match(/^\/ciudad(?:\/(\d+))?$/);
+  if (ciudadMatch) {
+    return handleCities(method, ciudadMatch[1] ? Number(ciudadMatch[1]) : null, req);
   }
 
   if (method === 'GET' && route === '/menu/parametros-menus') {
@@ -659,8 +683,191 @@ function handleMenus(
     return respond(ok(created), 201);
   }
 
-  return respondError(
-    fail('Contrato pendiente: actualizar o eliminar menú no tiene una ruta confirmada.'),
-    404,
-  );
+  if (method === 'PUT' && id !== null) {
+    const dto = req.body as {
+      menuPadre: { id: number } | null;
+      nombre: string;
+      descripcion: string;
+      codigo: string;
+      activo: boolean;
+    };
+    const updated = mockApiStore.menus.map((menu) =>
+      menu.id === id
+        ? {
+            ...menu,
+            padreMenuId: dto.menuPadre?.id ?? null,
+            menuPadre: dto.menuPadre,
+            nombre: dto.nombre,
+            descripcion: dto.descripcion,
+            codigo: dto.codigo,
+            activo: dto.activo,
+          }
+        : menu,
+    );
+    mockApiStore.menus = updated;
+    const current = updated.find((menu) => menu.id === id);
+    return current ? respond(ok(current)) : respondError(fail('Menú no encontrado'), 404);
+  }
+
+  if (method === 'DELETE' && id !== null) {
+    mockApiStore.menus = mockApiStore.menus.filter((menu) => menu.id !== id);
+    return respond(ok(null));
+  }
+
+  return respondError(fail(`Operación de menú no soportada: ${method}`), 405);
+}
+
+let demoCountries = [{ id: 1, nombre: 'COLOMBIA', codigo: 'COL', activo: true }];
+
+let demoDepartments = [
+  { id: 1, pais: demoCountries[0], nombre: 'VALLE DEL CAUCA', codigo: '76', activo: true },
+  { id: 2, pais: demoCountries[0], nombre: 'ANTIOQUIA', codigo: '05', activo: true },
+];
+
+let demoCities = [
+  { id: 1, departamento: demoDepartments[0], nombre: 'CALI', codigoDane: '76001', activo: true },
+  { id: 2, departamento: demoDepartments[0], nombre: 'PALMIRA', codigoDane: '76520', activo: true },
+];
+
+/**
+ * @function handleCountries
+ * @description CRUD simulado de países (`/api/pais`).
+ * @param method Método HTTP.
+ * @param id Identificador opcional.
+ * @param req Petición original.
+ * @returns Respuesta simulada.
+ */
+function handleCountries(
+  method: string,
+  id: number | null,
+  req: HttpRequest<unknown>,
+): Observable<HttpEvent<unknown>> {
+  if (method === 'GET' && id === null) {
+    return respond(ok([...demoCountries]));
+  }
+  if (method === 'GET' && id !== null) {
+    const found = demoCountries.find((c) => c.id === id);
+    return found ? respond(ok(found)) : respondError(fail('País no encontrado'), 404);
+  }
+  if (method === 'POST') {
+    const dto = req.body as { nombre: string; codigo: string };
+    const created = { id: mockApiStore.next(), nombre: dto.nombre, codigo: dto.codigo, activo: true };
+    demoCountries = [...demoCountries, created];
+    return respond(ok(created), 201);
+  }
+  if (method === 'PUT' && id !== null) {
+    const dto = req.body as { nombre: string; codigo: string; activo: boolean };
+    demoCountries = demoCountries.map((c) => (c.id === id ? { ...c, ...dto } : c));
+    const current = demoCountries.find((c) => c.id === id);
+    return current ? respond(ok(current)) : respondError(fail('País no encontrado'), 404);
+  }
+  if (method === 'DELETE' && id !== null) {
+    demoCountries = demoCountries.filter((c) => c.id !== id);
+    return respond(ok(null));
+  }
+  return respondError(fail(`Operación de país no soportada: ${method}`), 405);
+}
+
+/**
+ * @function handleDepartments
+ * @description CRUD simulado de departamentos (`/api/departamento`).
+ * @param method Método HTTP.
+ * @param id Identificador opcional.
+ * @param req Petición original.
+ * @returns Respuesta simulada.
+ */
+function handleDepartments(
+  method: string,
+  id: number | null,
+  req: HttpRequest<unknown>,
+): Observable<HttpEvent<unknown>> {
+  if (method === 'GET' && id === null) {
+    return respond(ok([...demoDepartments]));
+  }
+  if (method === 'GET' && id !== null) {
+    const found = demoDepartments.find((d) => d.id === id);
+    return found ? respond(ok(found)) : respondError(fail('Departamento no encontrado'), 404);
+  }
+  if (method === 'POST') {
+    const dto = req.body as { pais: { id: number }; nombre: string; codigo: string };
+    const pais = demoCountries.find((c) => c.id === dto.pais.id);
+    if (!pais) {
+      return respondError(fail('País no encontrado'), 400);
+    }
+    const created = { id: mockApiStore.next(), pais, nombre: dto.nombre, codigo: dto.codigo, activo: true };
+    demoDepartments = [...demoDepartments, created];
+    return respond(ok(created), 201);
+  }
+  if (method === 'PUT' && id !== null) {
+    const dto = req.body as { pais: { id: number }; nombre: string; codigo: string; activo: boolean };
+    const pais = demoCountries.find((c) => c.id === dto.pais.id);
+    if (!pais) {
+      return respondError(fail('País no encontrado'), 400);
+    }
+    demoDepartments = demoDepartments.map((d) =>
+      d.id === id ? { ...d, pais, nombre: dto.nombre, codigo: dto.codigo, activo: dto.activo } : d,
+    );
+    const current = demoDepartments.find((d) => d.id === id);
+    return current ? respond(ok(current)) : respondError(fail('Departamento no encontrado'), 404);
+  }
+  if (method === 'DELETE' && id !== null) {
+    demoDepartments = demoDepartments.filter((d) => d.id !== id);
+    return respond(ok(null));
+  }
+  return respondError(fail(`Operación de departamento no soportada: ${method}`), 405);
+}
+
+/**
+ * @function handleCities
+ * @description CRUD simulado de ciudades (`/api/ciudad`).
+ * @param method Método HTTP.
+ * @param id Identificador opcional.
+ * @param req Petición original.
+ * @returns Respuesta simulada.
+ */
+function handleCities(
+  method: string,
+  id: number | null,
+  req: HttpRequest<unknown>,
+): Observable<HttpEvent<unknown>> {
+  if (method === 'GET' && id === null) {
+    return respond(ok([...demoCities]));
+  }
+  if (method === 'GET' && id !== null) {
+    const found = demoCities.find((c) => c.id === id);
+    return found ? respond(ok(found)) : respondError(fail('Ciudad no encontrada'), 404);
+  }
+  if (method === 'POST') {
+    const dto = req.body as { departamento: { id: number }; nombre: string; codigoDane: string };
+    const departamento = demoDepartments.find((d) => d.id === dto.departamento.id);
+    if (!departamento) {
+      return respondError(fail('Departamento no encontrado'), 400);
+    }
+    const created = {
+      id: mockApiStore.next(),
+      departamento,
+      nombre: dto.nombre,
+      codigoDane: dto.codigoDane,
+      activo: true,
+    };
+    demoCities = [...demoCities, created];
+    return respond(ok(created), 201);
+  }
+  if (method === 'PUT' && id !== null) {
+    const dto = req.body as { departamento: { id: number }; nombre: string; codigoDane: string; activo: boolean };
+    const departamento = demoDepartments.find((d) => d.id === dto.departamento.id);
+    if (!departamento) {
+      return respondError(fail('Departamento no encontrado'), 400);
+    }
+    demoCities = demoCities.map((c) =>
+      c.id === id ? { ...c, departamento, nombre: dto.nombre, codigoDane: dto.codigoDane, activo: dto.activo } : c,
+    );
+    const current = demoCities.find((c) => c.id === id);
+    return current ? respond(ok(current)) : respondError(fail('Ciudad no encontrada'), 404);
+  }
+  if (method === 'DELETE' && id !== null) {
+    demoCities = demoCities.filter((c) => c.id !== id);
+    return respond(ok(null));
+  }
+  return respondError(fail(`Operación de ciudad no soportada: ${method}`), 405);
 }

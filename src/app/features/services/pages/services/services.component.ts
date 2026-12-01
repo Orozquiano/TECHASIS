@@ -13,6 +13,10 @@ import {
 } from '../../../../core/operations/operation.logic';
 import { PageHelpComponent } from '../../../../shared/components/page-help/page-help.component';
 import { SelectComponent, type SelectOption } from '../../../../shared/components/select/select.component';
+import {
+  OperatorFlowComponent,
+  type OperatorFlowPayload,
+} from '../../components/operator-flow/operator-flow.component';
 
 /**
  * @class ServicesComponent
@@ -20,7 +24,7 @@ import { SelectComponent, type SelectOption } from '../../../../shared/component
  */
 @Component({
   selector: 'app-services',
-  imports: [FormsModule, PageHelpComponent, SelectComponent],
+  imports: [FormsModule, PageHelpComponent, SelectComponent, OperatorFlowComponent],
   templateUrl: './services.component.html',
 })
 export class ServicesComponent implements OnInit {
@@ -357,5 +361,40 @@ export class ServicesComponent implements OnInit {
   protected setLifecycle(value: string): void {
     const match = this.statuses.find(([code]) => code === value);
     this.nextStatus.set(match ? match[0] : '');
+  }
+
+  /**
+   * @function onOperatorFlowCompleted
+   * @description Registra en demo las evidencias del flujo guiado del operario (origen, anomalías, firma y destino).
+   * @param payload Datos recolectados en los 4 pasos del operario.
+   */
+  protected onOperatorFlowCompleted(payload: OperatorFlowPayload): void {
+    const item = this.selected();
+    if (!item) {
+      return;
+    }
+
+    if (this.contractPending) {
+      this.infoMessage.set('Contrato pendiente: el flujo del operario aún no tiene endpoint en el backend.');
+      return;
+    }
+
+    const extraEvidences = [
+      ...payload.originPhotos.map((name) => `origen:${name}`),
+      ...(payload.hasSignature ? ['firma:cliente'] : []),
+      ...payload.destinationPhotos.map((name) => `destino:${name}`),
+    ];
+    const nextObs = payload.anomalies
+      ? [item.observaciones, `Anomalías: ${payload.anomalies}`].filter(Boolean).join(' · ')
+      : item.observaciones;
+
+    this.catalog.updateDemoService(item.id, {
+      evidencias: [...item.evidencias, ...extraEvidences],
+      observaciones: nextObs,
+      estado: 'finalizado',
+    });
+    this.infoMessage.set(
+      `Flujo de operario registrado en demo para ${item.registro} (${extraEvidences.length} evidencias).`,
+    );
   }
 }

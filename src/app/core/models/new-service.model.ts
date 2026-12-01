@@ -1,4 +1,5 @@
 import type { ApiResponse } from './api-response.model';
+import type { BaseRate } from './base-rate.model';
 import type { Insurance } from './insurance.model';
 import type { ServiceStatus } from './service-status.model';
 import type { User } from './user.model';
@@ -24,6 +25,7 @@ export interface ServiceInitPayload {
   gruas: Vehicle[];
   estadosServicio: ServiceStatus[];
   aseguradoras: Insurance[];
+  tarifasBase?: BaseRate[];
 }
 
 /**

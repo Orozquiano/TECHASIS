@@ -202,6 +202,37 @@
               [options]="tipoVehiculoOptions"
             />
           </div>
+          <div class="form-group">
+            <label for="ns-zona">Zona</label>
+            <app-select
+              inputId="ns-zona"
+              formControlName="zonaId"
+              placeholder="— Selecciona —"
+              [options]="zonaOptions()"
+            />
+          </div>
+          <div class="form-group">
+            <label for="ns-subzona">Subzona</label>
+            <app-select
+              inputId="ns-subzona"
+              formControlName="subzonaId"
+              placeholder="— Selecciona —"
+              [options]="subzonaOptions()"
+            />
+          </div>
+          <div class="form-group">
+            <label for="ns-peso">Peso del vehículo (kg)</label>
+            <input id="ns-peso" type="number" min="0" formControlName="pesoVehiculoKg" placeholder="Opcional" />
+          </div>
+          <div class="form-group">
+            <label for="ns-tarifa-base">Tarifa base</label>
+            <app-select
+              inputId="ns-tarifa-base"
+              formControlName="tarifaBaseId"
+              placeholder="— Selecciona tarifa base —"
+              [options]="tarifaBaseOptions()"
+            />
+          </div>
         </div>
       </app-card>
 

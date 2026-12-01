@@ -26,6 +26,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { PageHelpComponent } from '../../../../shared/components/page-help/page-help.component';
 import { Observable } from 'rxjs';
 import { BaseRateFormComponent } from '../../components/base-rate-form/base-rate-form.component';
+import { GeoCatalogSectionComponent } from '../../components/geo-catalog-section/geo-catalog-section.component';
 import { InsuranceFormComponent } from '../../components/insurance-form/insurance-form.component';
 import { StatusFormComponent } from '../../components/status-form/status-form.component';
 import { UserFormComponent } from '../../components/user-form/user-form.component';
@@ -55,6 +56,7 @@ import { VehicleTypeService } from '../../services/vehicle-type.service';
     StatusFormComponent,
     InsuranceFormComponent,
     BaseRateFormComponent,
+    GeoCatalogSectionComponent,
   ],
   templateUrl: './administration.component.html',
   styleUrl: './administration.component.scss',

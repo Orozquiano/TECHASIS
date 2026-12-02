@@ -28,6 +28,17 @@ export interface OperatorFlowPayload {
 }
 
 /**
+ * @function operatorFlowHasEvidence
+ * @description Indica si el flujo capturó fotos o la firma del cliente.
+ * Sin ese material el servicio no debe pasar a finalizado.
+ * @param payload Evidencias recolectadas en los cuatro pasos.
+ * @returns true cuando hay fotos o firma para cerrar el servicio.
+ */
+export function operatorFlowHasEvidence(payload: OperatorFlowPayload): boolean {
+  return payload.hasSignature || payload.originPhotos.length > 0 || payload.destinationPhotos.length > 0;
+}
+
+/**
  * @class OperatorFlowComponent
  * @description Flujo guiado de 4 pasos para el perfil operario:
  * fotos de origen, anomalías, firma del cliente y fotos de destino.

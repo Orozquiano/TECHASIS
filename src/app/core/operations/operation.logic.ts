@@ -28,6 +28,62 @@ export const SERVICE_STATUS_LABEL: Record<ServiceLifecycle, string> = {
 };
 
 /**
+ * @function serviceLifecycleFromStatus
+ * @description Traduce el estado elegido en el catálogo administrativo al ciclo
+ * que usan la cola operativa y los expedientes.
+ * @param status Estado del catálogo. Puede no estar resuelto.
+ * @returns Ciclo operativo equivalente, o pendiente si no hay correspondencia.
+ */
+export function serviceLifecycleFromStatus(
+  status: { codigo?: string | null; descripcion?: string | null } | null | undefined,
+): ServiceLifecycle {
+  const code = (status?.codigo ?? '').trim().toUpperCase();
+  const description = (status?.descripcion ?? '').trim().toLowerCase();
+
+  if (code === 'CA' || description.includes('cancel')) {
+    return 'cancelado';
+  }
+
+  if (code === 'FN' || code === 'FIN' || description.includes('finaliz') || description.includes('cerrad')) {
+    return 'finalizado';
+  }
+
+  if (code === 'PR' || description.includes('program')) {
+    return 'programado';
+  }
+
+  if (code === 'EP' || description.includes('proceso') || description.includes('en curso')) {
+    return 'en_proceso';
+  }
+
+  return 'pendiente';
+}
+
+/**
+ * @function fechaCierreForLifecycle
+ * @description Define la fecha de cierre, cancelación o programación.
+ * Los servicios que siguen abiertos no llevan fecha de cierre.
+ * @param estado Ciclo operativo del servicio.
+ * @param fecha Fecha del servicio en formato yyyy-mm-dd.
+ * @returns Fecha aplicable, o null cuando el servicio sigue abierto.
+ */
+export function fechaCierreForLifecycle(estado: ServiceLifecycle, fecha: string): string | null {
+  switch (estado) {
+    case 'finalizado':
+    case 'cancelado':
+    case 'programado':
+      return fecha || null;
+    case 'pendiente':
+    case 'en_proceso':
+      return null;
+    default: {
+      const exhaustive: never = estado;
+      return exhaustive;
+    }
+  }
+}
+
+/**
  * @function isDemoAdministrativeRole
  * @description Indica si el rol del catálogo demo puede ver todos los servicios.
  * Administrador es 1 y Operador es 3. El técnico es 2.

@@ -366,22 +366,53 @@ export class GeoCatalogSectionComponent {
   }
 
   /**
+   * @function removalQuestion
+   * @description Texto de confirmación antes de borrar un registro geográfico.
+   * @param kind Catálogo destino.
+   * @returns Pregunta que ve el administrador.
+   */
+  private removalQuestion(kind: GeoKind): string {
+    switch (kind) {
+      case 'country':
+        return '¿Desea eliminar este país?';
+      case 'department':
+        return '¿Desea eliminar este departamento?';
+      case 'city':
+        return '¿Desea eliminar esta ciudad?';
+      case 'zone':
+        return '¿Desea eliminar esta zona?';
+      case 'subzone':
+        return '¿Desea eliminar esta subzona?';
+      default: {
+        const exhaustive: never = kind;
+        return exhaustive;
+      }
+    }
+  }
+
+  /**
    * @function remove
    * @description Elimina un registro geográfico tras confirmación.
    * @param kind Catálogo destino.
    * @param id Identificador a eliminar.
    */
   protected remove(kind: GeoKind, id: number): void {
-    if (kind === 'zone' || kind === 'subzone') {
-      if (this.zonesContractPending) {
-        this.notice.set('Contrato pendiente: el backend aún no publica endpoints de zonas/subzonas.');
-        return;
-      }
-      if (kind === 'zone') {
-        this.geo.deleteZone(id);
-      } else {
-        this.geo.deleteSubzone(id);
-      }
+    if ((kind === 'zone' || kind === 'subzone') && this.zonesContractPending) {
+      this.notice.set('Contrato pendiente: el backend aún no publica endpoints de zonas/subzonas.');
+      return;
+    }
+
+    if (!confirm(this.removalQuestion(kind))) {
+      return;
+    }
+
+    if (kind === 'zone') {
+      this.geo.deleteZone(id);
+      return;
+    }
+
+    if (kind === 'subzone') {
+      this.geo.deleteSubzone(id);
       return;
     }
 

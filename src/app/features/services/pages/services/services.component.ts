@@ -15,6 +15,7 @@ import { PageHelpComponent } from '../../../../shared/components/page-help/page-
 import { SelectComponent, type SelectOption } from '../../../../shared/components/select/select.component';
 import {
   OperatorFlowComponent,
+  operatorFlowHasEvidence,
   type OperatorFlowPayload,
 } from '../../components/operator-flow/operator-flow.component';
 
@@ -379,6 +380,11 @@ export class ServicesComponent implements OnInit {
       return;
     }
 
+    if (!operatorFlowHasEvidence(payload)) {
+      this.infoMessage.set('Agrega fotos o la firma del cliente antes de cerrar el servicio.');
+      return;
+    }
+
     const extraEvidences = [
       ...payload.originPhotos.map((name) => `origen:${name}`),
       ...(payload.hasSignature ? ['firma:cliente'] : []),
@@ -392,9 +398,22 @@ export class ServicesComponent implements OnInit {
       evidencias: [...item.evidencias, ...extraEvidences],
       observaciones: nextObs,
       estado: 'finalizado',
+      fechaCierre: item.fechaCierre ?? localDateIso(),
     });
     this.infoMessage.set(
       `Flujo de operario registrado en demo para ${item.registro} (${extraEvidences.length} evidencias).`,
     );
   }
+}
+
+/**
+ * @function localDateIso
+ * @description Arma la fecha local del cierre en formato yyyy-mm-dd.
+ * @returns Fecha local.
+ */
+function localDateIso(): string {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }

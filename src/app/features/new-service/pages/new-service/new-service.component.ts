@@ -21,8 +21,10 @@ import { messageFromHttpError } from '../../../../core/http/api-error';
 import { OperationCatalogService } from '../../../../core/operations/operation-catalog.service';
 import {
   SERVICE_STATUS_LABEL,
+  fechaCierreForLifecycle,
   formatDateLabel,
   requiresManualValue,
+  serviceLifecycleFromStatus,
 } from '../../../../core/operations/operation.logic';
 import { GeoCatalogService } from '../../../administration/services/geo-catalog.service';
 import { NewServiceService } from '../../services/new-service.service';
@@ -401,6 +403,8 @@ export class NewServiceComponent implements OnInit {
       const tecnicoId = Number(raw.tecnicoSel) || 0;
       const tecnico = this.tecnicosLista().find((t) => t.id === tecnicoId);
       const tarifaBase = this.tarifasBaseLista().find((t) => String(t.id) === raw.tarifaBaseId);
+      const estadoCatalogo = this.estadoServicioLista().find((estado) => String(estado.id) === raw.estadoServicioSel);
+      const estado = serviceLifecycleFromStatus(estadoCatalogo);
       const created = this.catalog.addDemoService({
         fecha: raw.fechaServicio ?? '',
         hora: raw.horaServicio ?? '',
@@ -410,7 +414,7 @@ export class NewServiceComponent implements OnInit {
         tecnicoNombre: tecnico
           ? `${tecnico.primerNombre} ${tecnico.primerApellido}`
           : (raw.tecnicoOtro || 'Sin asignar'),
-        estado: 'pendiente',
+        estado,
         autorizacion: raw.numAutorizacion ?? '',
         origen: raw.origen ?? '',
         destino: raw.destino ?? '',
@@ -424,7 +428,7 @@ export class NewServiceComponent implements OnInit {
         estadoFactura: raw.estadoFactura || 'NO FACTURADO',
         observaciones: raw.observaciones ?? '',
         evidencias: [],
-        fechaCierre: null,
+        fechaCierre: fechaCierreForLifecycle(estado, raw.fechaServicio ?? ''),
       });
       this.saving.set(false);
       this.infoMessage.set(

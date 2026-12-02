@@ -4,16 +4,31 @@ import {
   activeServices,
   buildRanking,
   buildReport,
+  fechaCierreForLifecycle,
   fileServices,
   matchAuthorizations,
   parseConciliationFile,
   permanenciaTexto,
   requiresManualValue,
+  serviceLifecycleFromStatus,
   valorAcumulado,
   visibleServices,
 } from './operation.logic';
 
 describe('operation.logic', () => {
+  it('traduce el estado del catálogo al ciclo operativo y no lo deja siempre pendiente', () => {
+    expect(serviceLifecycleFromStatus({ codigo: 'EP', descripcion: 'En proceso' })).toBe('en_proceso');
+    expect(serviceLifecycleFromStatus({ codigo: 'FN', descripcion: 'Finalizado' })).toBe('finalizado');
+    expect(serviceLifecycleFromStatus({ codigo: 'CA', descripcion: 'Cancelado' })).toBe('cancelado');
+    expect(serviceLifecycleFromStatus({ codigo: 'PR', descripcion: 'Programado' })).toBe('programado');
+    expect(serviceLifecycleFromStatus({ codigo: 'PE', descripcion: 'Pendiente' })).toBe('pendiente');
+    expect(serviceLifecycleFromStatus(null)).toBe('pendiente');
+    expect(fechaCierreForLifecycle('finalizado', '2026-12-02')).toBe('2026-12-02');
+    expect(fechaCierreForLifecycle('cancelado', '2026-12-02')).toBe('2026-12-02');
+    expect(fechaCierreForLifecycle('en_proceso', '2026-12-02')).toBeNull();
+    expect(fechaCierreForLifecycle('pendiente', '2026-12-02')).toBeNull();
+  });
+
   it('exige el campo manual cuando la selección es OTRO', () => {
     expect(requiresManualValue('OTRO')).toBe(true);
     expect(requiresManualValue('OTRO (Pegar número)')).toBe(true);

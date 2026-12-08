@@ -99,6 +99,18 @@ export class AdministrationComponent implements OnInit {
   protected readonly isRateModalOpen = signal(false);
   protected readonly editingRateId = signal<number | null>(null);
 
+  /**
+   * @description Tarifa abierta en el modal. Null cuando el formulario crea una tarifa nueva.
+   */
+  protected readonly editingRate = computed(() => {
+    const id = this.editingRateId();
+    if (id == null) {
+      return null;
+    }
+
+    return this.createdRates().find((item) => item.id === id) ?? null;
+  });
+
   protected readonly userParams = signal<UserInitDataParams>({
     tiposDocumento: [],
     roles: [],

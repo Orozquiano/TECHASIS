@@ -1,11 +1,23 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { Insurance, SaveBaseRateDTO } from '../../../../core/models';
-import { SelectComponent, type SelectOption } from '../../../../shared/components/select/select.component';
+import type { BaseRate, Insurance, SaveBaseRateDTO } from '../../../../core/models';
+import {
+  SelectComponent,
+  type SelectOption,
+} from '../../../../shared/components/select/select.component';
 
 /**
  * @class BaseRateFormComponent
  * @description Formulario de creación y actualización de tarifas base.
+ * Al editar carga la tarifa recibida para no reenviar los datos de otro registro.
  */
 @Component({
   selector: 'app-base-rate-form',
@@ -13,7 +25,7 @@ import { SelectComponent, type SelectOption } from '../../../../shared/component
   templateUrl: './base-rate-form.component.html',
   styleUrl: '../status-form/status-form.component.scss',
 })
-export class BaseRateFormComponent {
+export class BaseRateFormComponent implements OnChanges {
   private readonly fb = inject(FormBuilder);
 
   /**
@@ -22,9 +34,9 @@ export class BaseRateFormComponent {
   @Input() insurers: Insurance[] = [];
 
   /**
-   * @description Identificador a actualizar. Null crea una tarifa.
+   * @description Tarifa en edición. Null abre el formulario en blanco para crear.
    */
-  @Input() rateId: number | null = null;
+  @Input() rate: BaseRate | null = null;
 
   /**
    * @description Bloquea el envío mientras la petición está en curso.
@@ -57,6 +69,39 @@ export class BaseRateFormComponent {
     valor: [0, [Validators.required, Validators.min(0)]],
     codigo: ['', Validators.required],
   });
+
+  /**
+   * @function ngOnChanges
+   * @description Sincroniza el formulario con la tarifa en edición.
+   * Si no hay tarifa, deja el alta en blanco para no reutilizar la anterior.
+   * @param changes Cambios de las entradas del formulario.
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['rate']) {
+      return;
+    }
+
+    this.cargarTarifa(this.rate);
+  }
+
+  /**
+   * @function cargarTarifa
+   * @description Copia una tarifa al formulario o lo vacía cuando se va a crear otra.
+   * @param rate Tarifa a editar. Null al crear.
+   */
+  private cargarTarifa(rate: BaseRate | null): void {
+    if (!rate) {
+      this.form.reset({ aseguradoraId: '', descripcion: '', valor: 0, codigo: '' });
+      return;
+    }
+
+    this.form.reset({
+      aseguradoraId: String(rate.aseguradora.id),
+      descripcion: rate.descripcion,
+      valor: rate.valor,
+      codigo: rate.codigo,
+    });
+  }
 
   /**
    * @function onSubmit

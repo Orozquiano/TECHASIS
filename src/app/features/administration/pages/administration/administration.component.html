@@ -336,14 +336,16 @@
 
 <app-modal
   [isOpen]="isRateModalOpen()"
-  [title]="editingRateId() ? 'Editar tarifa base' : 'Crear tarifa base'"
+  [title]="editingRate() ? 'Editar tarifa base' : 'Crear tarifa base'"
   (closed)="closeRateModal()"
 >
-  <app-base-rate-form
-    [insurers]="rateInsurers()"
-    [rateId]="editingRateId()"
-    [pending]="saving()"
-    (save)="saveBaseRate($event)"
-    (cancel)="closeRateModal()"
-  />
+  @if (isRateModalOpen()) {
+    <app-base-rate-form
+      [insurers]="rateInsurers()"
+      [rate]="editingRate()"
+      [pending]="saving()"
+      (save)="saveBaseRate($event)"
+      (cancel)="closeRateModal()"
+    />
+  }
 </app-modal>

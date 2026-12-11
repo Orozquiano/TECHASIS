@@ -251,7 +251,7 @@
   [title]="selectedUser() ? 'Editar usuario' : 'Crear usuario'"
   (closed)="closeUserModal()"
 >
-  @if (isModalLoading()) {
+  @if (userLoading()) {
     <p class="admin_empty">Cargando...</p>
   } @else {
     <app-user-form
@@ -270,7 +270,7 @@
   [title]="selectedVehicle() ? 'Editar vehículo' : 'Crear vehículo'"
   (closed)="closeVehicleModal()"
 >
-  @if (isModalLoading()) {
+  @if (vehicleLoading()) {
     <p class="admin_empty">Cargando...</p>
   } @else {
     <app-vehicle-form
@@ -288,7 +288,7 @@
   [title]="selectedInsurance() ? 'Editar aseguradora' : 'Crear aseguradora'"
   (closed)="closeInsuranceModal()"
 >
-  @if (isModalLoading()) {
+  @if (insuranceLoading()) {
     <p class="admin_empty">Cargando...</p>
   } @else {
     <app-insurance-form
@@ -305,7 +305,7 @@
   [title]="selectedStatus() ? 'Editar estado' : 'Crear estado'"
   (closed)="closeStatusModal()"
 >
-  @if (isModalLoading()) {
+  @if (statusLoading()) {
     <p class="admin_empty">Cargando...</p>
   } @else {
     <app-status-form

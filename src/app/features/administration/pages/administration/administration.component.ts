@@ -82,7 +82,47 @@ export class AdministrationComponent implements OnInit {
   protected readonly isTypesOpen = signal(false);
   protected readonly isRatesOpen = signal(false);
   protected readonly isMenusOpen = signal(false);
-  protected readonly isModalLoading = signal(false);
+
+  /**
+   * @description Carga del modal de usuario. No se comparte con los demás modales.
+   */
+  protected readonly userLoading = signal(false);
+
+  /**
+   * @description Carga del modal de vehículo. No se comparte con los demás modales.
+   */
+  protected readonly vehicleLoading = signal(false);
+
+  /**
+   * @description Carga del modal de aseguradora. No se comparte con los demás modales.
+   */
+  protected readonly insuranceLoading = signal(false);
+
+  /**
+   * @description Carga del modal de estado. No se comparte con los demás modales.
+   */
+  protected readonly statusLoading = signal(false);
+
+  /**
+   * @description Generación de la carga de usuario. Las respuestas de una generación anterior se descartan.
+   */
+  private userLoadId = 0;
+
+  /**
+   * @description Generación de la carga de vehículo. Las respuestas de una generación anterior se descartan.
+   */
+  private vehicleLoadId = 0;
+
+  /**
+   * @description Generación de la carga de aseguradora. Las respuestas de una generación anterior se descartan.
+   */
+  private insuranceLoadId = 0;
+
+  /**
+   * @description Generación de la carga de estado. Las respuestas de una generación anterior se descartan.
+   */
+  private statusLoadId = 0;
+
   protected readonly saving = signal(false);
   protected readonly actionError = signal<string | null>(null);
 
@@ -246,7 +286,6 @@ export class AdministrationComponent implements OnInit {
    */
   private fail(err: unknown, fallback: string): void {
     this.saving.set(false);
-    this.isModalLoading.set(false);
     this.actionError.set(messageFromHttpError(err, fallback));
   }
 
@@ -370,6 +409,7 @@ export class AdministrationComponent implements OnInit {
   /**
    * @function openUserModal
    * @description Abre el modal de usuario en modo creación o edición.
+   * Ignora la respuesta si el modal se cerró o se abrió otra vez antes de que llegue.
    * @param userId Identificador del usuario. Opcional.
    */
   openUserModal(userId?: number): void {
@@ -377,31 +417,41 @@ export class AdministrationComponent implements OnInit {
       this.loadUserParams();
     }
 
+    const requestId = ++this.userLoadId;
     this.isUserModalOpen.set(true);
+    this.selectedUser.set(null);
 
     if (userId) {
-      this.isModalLoading.set(true);
+      this.userLoading.set(true);
       this.userService.getUserById(userId).subscribe({
         next: (res) => {
+          if (requestId !== this.userLoadId) {
+            return;
+          }
           this.selectedUser.set(res.data);
-          this.isModalLoading.set(false);
+          this.userLoading.set(false);
         },
         error: () => {
-          this.isModalLoading.set(false);
+          if (requestId !== this.userLoadId) {
+            return;
+          }
+          this.userLoading.set(false);
           this.closeUserModal();
         },
       });
-    } else {
-      this.selectedUser.set(null);
-      this.isModalLoading.set(false);
+      return;
     }
+
+    this.userLoading.set(false);
   }
 
   /**
    * @function closeUserModal
-   * @description Cierra el modal de usuario.
+   * @description Cierra el modal de usuario y descarta la lectura que todavía no haya respondido.
    */
   closeUserModal(): void {
+    this.userLoadId += 1;
+    this.userLoading.set(false);
     this.isUserModalOpen.set(false);
     this.selectedUser.set(null);
   }
@@ -409,6 +459,7 @@ export class AdministrationComponent implements OnInit {
   /**
    * @function openVehicleModal
    * @description Abre el modal de vehículo en modo creación o edición.
+   * Ignora la respuesta si el modal se cerró o se abrió otra vez antes de que llegue.
    * @param vehicleId Identificador del vehículo. Opcional.
    */
   openVehicleModal(vehicleId?: number): void {
@@ -416,31 +467,41 @@ export class AdministrationComponent implements OnInit {
       this.loadVehicleParams();
     }
 
+    const requestId = ++this.vehicleLoadId;
     this.isVehicleModalOpen.set(true);
+    this.selectedVehicle.set(null);
 
     if (vehicleId) {
-      this.isModalLoading.set(true);
+      this.vehicleLoading.set(true);
       this.vehicleService.getVehicleById(vehicleId).subscribe({
         next: (res) => {
+          if (requestId !== this.vehicleLoadId) {
+            return;
+          }
           this.selectedVehicle.set(res.data);
-          this.isModalLoading.set(false);
+          this.vehicleLoading.set(false);
         },
         error: () => {
-          this.isModalLoading.set(false);
+          if (requestId !== this.vehicleLoadId) {
+            return;
+          }
+          this.vehicleLoading.set(false);
           this.closeVehicleModal();
         },
       });
-    } else {
-      this.selectedVehicle.set(null);
-      this.isModalLoading.set(false);
+      return;
     }
+
+    this.vehicleLoading.set(false);
   }
 
   /**
    * @function closeVehicleModal
-   * @description Cierra el modal de vehículo.
+   * @description Cierra el modal de vehículo y descarta la lectura que todavía no haya respondido.
    */
   closeVehicleModal(): void {
+    this.vehicleLoadId += 1;
+    this.vehicleLoading.set(false);
     this.isVehicleModalOpen.set(false);
     this.selectedVehicle.set(null);
   }
@@ -448,34 +509,45 @@ export class AdministrationComponent implements OnInit {
   /**
    * @function openInsuranceModal
    * @description Abre el modal de aseguradora en modo creación o edición.
+   * Ignora la respuesta si el modal se cerró o se abrió otra vez antes de que llegue.
    * @param insuranceId Identificador de la aseguradora. Opcional.
    */
   openInsuranceModal(insuranceId?: number): void {
+    const requestId = ++this.insuranceLoadId;
     this.isInsuranceModalOpen.set(true);
+    this.selectedInsurance.set(null);
 
     if (insuranceId) {
-      this.isModalLoading.set(true);
+      this.insuranceLoading.set(true);
       this.insuranceService.getInsuranceById(insuranceId).subscribe({
         next: (res) => {
+          if (requestId !== this.insuranceLoadId) {
+            return;
+          }
           this.selectedInsurance.set(res.data);
-          this.isModalLoading.set(false);
+          this.insuranceLoading.set(false);
         },
         error: () => {
-          this.isModalLoading.set(false);
+          if (requestId !== this.insuranceLoadId) {
+            return;
+          }
+          this.insuranceLoading.set(false);
           this.closeInsuranceModal();
         },
       });
-    } else {
-      this.selectedInsurance.set(null);
-      this.isModalLoading.set(false);
+      return;
     }
+
+    this.insuranceLoading.set(false);
   }
 
   /**
    * @function closeInsuranceModal
-   * @description Cierra el modal de aseguradora.
+   * @description Cierra el modal de aseguradora y descarta la lectura que todavía no haya respondido.
    */
   closeInsuranceModal(): void {
+    this.insuranceLoadId += 1;
+    this.insuranceLoading.set(false);
     this.isInsuranceModalOpen.set(false);
     this.selectedInsurance.set(null);
   }
@@ -483,34 +555,45 @@ export class AdministrationComponent implements OnInit {
   /**
    * @function openStatusModal
    * @description Abre el modal de estado en modo creación o edición.
+   * Ignora la respuesta si el modal se cerró o se abrió otra vez antes de que llegue.
    * @param statusId Identificador del estado. Opcional.
    */
   openStatusModal(statusId?: number): void {
+    const requestId = ++this.statusLoadId;
     this.isStatusModalOpen.set(true);
+    this.selectedStatus.set(null);
 
     if (statusId) {
-      this.isModalLoading.set(true);
+      this.statusLoading.set(true);
       this.statusService.getServiceStatusById(statusId).subscribe({
         next: (res) => {
+          if (requestId !== this.statusLoadId) {
+            return;
+          }
           this.selectedStatus.set(res.data);
-          this.isModalLoading.set(false);
+          this.statusLoading.set(false);
         },
         error: () => {
-          this.isModalLoading.set(false);
+          if (requestId !== this.statusLoadId) {
+            return;
+          }
+          this.statusLoading.set(false);
           this.closeStatusModal();
         },
       });
-    } else {
-      this.selectedStatus.set(null);
-      this.isModalLoading.set(false);
+      return;
     }
+
+    this.statusLoading.set(false);
   }
 
   /**
    * @function closeStatusModal
-   * @description Cierra el modal de estado.
+   * @description Cierra el modal de estado y descarta la lectura que todavía no haya respondido.
    */
   closeStatusModal(): void {
+    this.statusLoadId += 1;
+    this.statusLoading.set(false);
     this.isStatusModalOpen.set(false);
     this.selectedStatus.set(null);
   }

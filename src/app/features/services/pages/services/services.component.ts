@@ -366,11 +366,12 @@ export class ServicesComponent implements OnInit {
   /**
    * @function onOperatorFlowCompleted
    * @description Registra en demo las evidencias del flujo guiado del operario (origen, anomalías, firma y destino).
+   * Ignora el cierre si el flujo ya no corresponde al servicio seleccionado.
    * @param payload Datos recolectados en los 4 pasos del operario.
    */
   protected onOperatorFlowCompleted(payload: OperatorFlowPayload): void {
     const item = this.selected();
-    if (!item) {
+    if (!item || payload.serviceId !== item.id) {
       return;
     }
 

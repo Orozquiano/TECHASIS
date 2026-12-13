@@ -1,4 +1,14 @@
-import { Component, ElementRef, EventEmitter, Input, Output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  signal,
+  SimpleChanges,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 /**
@@ -6,6 +16,11 @@ import { FormsModule } from '@angular/forms';
  * @description Evidencias y cierre capturados por el operario en el flujo guiado.
  */
 export interface OperatorFlowPayload {
+  /**
+   * @description Servicio para el que se capturaron las evidencias.
+   */
+  serviceId: number | null;
+
   /**
    * @description Nombres de fotos tomadas en el origen.
    */
@@ -38,7 +53,7 @@ export interface OperatorFlowPayload {
   templateUrl: './operator-flow.component.html',
   styleUrl: './operator-flow.component.scss',
 })
-export class OperatorFlowComponent {
+export class OperatorFlowComponent implements OnChanges {
   private readonly signatureCanvas = viewChild<ElementRef<HTMLCanvasElement>>('signatureCanvas');
   private drawing = false;
 
@@ -46,6 +61,11 @@ export class OperatorFlowComponent {
    * @description Indica si el contrato de backend está pendiente.
    */
   @Input() contractPending = false;
+
+  /**
+   * @description Servicio cuyo detalle está abierto. Al cambiar, se descarta la captura en curso.
+   */
+  @Input() serviceId: number | null = null;
 
   /**
    * @description Emite el resumen del flujo al completar el paso final.
@@ -76,6 +96,20 @@ export class OperatorFlowComponent {
    * @description Fotos capturadas en destino.
    */
   protected readonly destinationPhotos = signal<string[]>([]);
+
+  /**
+   * @function ngOnChanges
+   * @description Descarta fotos, anomalías y firma cuando el detalle pasa a otro servicio.
+   * @param changes Cambios de las entradas del componente.
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['serviceId'];
+    if (!change || change.firstChange || change.previousValue === change.currentValue) {
+      return;
+    }
+
+    this.resetCapture();
+  }
 
   /**
    * @function goTo
@@ -169,14 +203,29 @@ export class OperatorFlowComponent {
 
   /**
    * @function finish
-   * @description Emite las evidencias recolectadas para cerrar el flujo del operario.
+   * @description Emite las evidencias recolectadas para el servicio que está abierto.
    */
   protected finish(): void {
     this.completed.emit({
+      serviceId: this.serviceId,
       originPhotos: this.originPhotos(),
       anomalies: this.anomalies().trim(),
       hasSignature: this.hasSignature(),
       destinationPhotos: this.destinationPhotos(),
     });
+  }
+
+  /**
+   * @function resetCapture
+   * @description Vacía la captura del flujo para que no se aplique a otro servicio.
+   */
+  private resetCapture(): void {
+    this.clearSignature();
+    this.drawing = false;
+    this.step.set(1);
+    this.originPhotos.set([]);
+    this.destinationPhotos.set([]);
+    this.anomalies.set('');
+    this.hasSignature.set(false);
   }
 }

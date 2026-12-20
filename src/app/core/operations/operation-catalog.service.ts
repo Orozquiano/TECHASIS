@@ -86,8 +86,10 @@ export class OperationCatalogService {
 
   /**
    * @function applyDemoInvoices
-   * @description Asigna números de factura en la vista demo, solo a autorizaciones encontradas.
-   * No cambia filas que no cruzaron. Fuera de demo no hace ninguna petición.
+   * @description Asigna números de factura en la vista demo al registro cruzado.
+   * Marca el servicio como FACTURADO, salvo que ya esté FACTURADO Y PAGADO.
+   * No cambia filas que no cruzaron ni otros servicios con la misma autorización.
+   * Fuera de demo no hace ninguna petición.
    * @param matches Cruces ya confirmados por el usuario.
    * @returns Cantidad de servicios actualizados.
    */
@@ -96,18 +98,23 @@ export class OperationCatalogService {
       return 0;
     }
 
-    const found = matches.filter((match) => match.encontrada);
+    const found = matches.filter((match) => match.encontrada && match.registro);
     let updated = 0;
 
     this.services.update((items) =>
       items.map((item) => {
-        const match = found.find((candidate) => candidate.autorizacion === item.autorizacion);
+        const match = found.find((candidate) => candidate.registro === item.registro);
         if (!match) {
           return item;
         }
 
         updated += 1;
-        return { ...item, numFactura: match.factura };
+        return {
+          ...item,
+          numFactura: match.factura,
+          estadoFactura:
+            item.estadoFactura === 'FACTURADO Y PAGADO' ? item.estadoFactura : 'FACTURADO',
+        };
       }),
     );
 

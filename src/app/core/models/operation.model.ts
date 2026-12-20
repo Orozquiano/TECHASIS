@@ -297,12 +297,12 @@ export interface ConciliationMatch {
   factura: string;
 
   /**
-   * @description true cuando existe un servicio con esa autorización.
+   * @description true cuando hay exactamente un servicio con esa autorización.
    */
   encontrada: boolean;
 
   /**
-   * @description Registro del servicio encontrado.
+   * @description Registro del servicio encontrado. Null si no hay cruce único.
    */
   registro: string | null;
 }

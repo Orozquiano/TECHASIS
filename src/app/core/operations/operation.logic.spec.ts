@@ -64,6 +64,29 @@ describe('operation.logic', () => {
     expect(matches[0]?.encontrada).toBe(false);
   });
 
+  it('cruza una autorización solo cuando pertenece a un único servicio', () => {
+    const unique = matchAuthorizations(
+      [{ linea: 2, autorizacion: 'AUTH-1005', factura: 'F-900' }],
+      DEMO_SERVICES,
+    );
+    expect(unique[0]).toEqual({
+      autorizacion: 'AUTH-1005',
+      factura: 'F-900',
+      encontrada: true,
+      registro: 'SR-1005',
+    });
+
+    const ambiguous = matchAuthorizations(
+      [{ linea: 2, autorizacion: 'AUTH-1004', factura: 'F-999' }],
+      [
+        ...DEMO_SERVICES,
+        { autorizacion: 'AUTH-1004', registro: 'SR-201' },
+      ],
+    );
+    expect(ambiguous[0]?.encontrada).toBe(false);
+    expect(ambiguous[0]?.registro).toBeNull();
+  });
+
   it('ordena el ranking por dinero registrado y no inventa rentabilidad', () => {
     const ranking = buildRanking(DEMO_SERVICES);
     expect(ranking.map((row) => row.nombre)).toEqual(['Carlos Pérez', 'Admin Techasis']);

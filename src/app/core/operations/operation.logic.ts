@@ -178,6 +178,8 @@ export function parseConciliationFile(content: string): ConciliationDraft {
 /**
  * @function matchAuthorizations
  * @description Cruza autorizaciones procesables con los servicios de la vista.
+ * Solo marca el cruce cuando hay exactamente un servicio con esa autorización,
+ * para no asignar la misma factura a varios registros.
  * @param rows Filas válidas del archivo.
  * @param services Servicios contra los que se busca.
  * @returns Resultado de cada cruce.
@@ -187,12 +189,14 @@ export function matchAuthorizations(
   services: Pick<ServiceRecord, 'autorizacion' | 'registro'>[],
 ): ConciliationMatch[] {
   return rows.map((row) => {
-    const found = services.find((service) => service.autorizacion.trim() === row.autorizacion.trim());
+    const needle = row.autorizacion.trim();
+    const found = services.filter((service) => service.autorizacion.trim() === needle);
+    const unique = found.length === 1 ? found[0] : undefined;
     return {
       autorizacion: row.autorizacion,
       factura: row.factura,
-      encontrada: Boolean(found),
-      registro: found?.registro ?? null,
+      encontrada: Boolean(unique),
+      registro: unique?.registro ?? null,
     };
   });
 }

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { APP_ENVIRONMENT } from '../../../core/config/app-environment';
 import type {
   ApiResponse,
@@ -65,7 +65,7 @@ export class GeoCatalogService {
    * @returns Observable con la lista de países.
    */
   getCountries(): Observable<CountryListResponse> {
-    return this.http.get<CountryListResponse>(`${this.env.apiUrl}/pais`);
+    return this.requireData(this.http.get<CountryListResponse>(`${this.env.apiUrl}/pais`));
   }
 
   /**
@@ -75,7 +75,7 @@ export class GeoCatalogService {
    * @returns Observable con el país creado.
    */
   createCountry(body: CreateCountryDTO): Observable<CountryResponse> {
-    return this.http.post<CountryResponse>(`${this.env.apiUrl}/pais`, body);
+    return this.requireData(this.http.post<CountryResponse>(`${this.env.apiUrl}/pais`, body));
   }
 
   /**
@@ -86,7 +86,7 @@ export class GeoCatalogService {
    * @returns Observable con el país actualizado.
    */
   updateCountry(id: number, body: UpdateCountryDTO): Observable<CountryResponse> {
-    return this.http.put<CountryResponse>(`${this.env.apiUrl}/pais/${id}`, body);
+    return this.requireData(this.http.put<CountryResponse>(`${this.env.apiUrl}/pais/${id}`, body));
   }
 
   /**
@@ -96,7 +96,7 @@ export class GeoCatalogService {
    * @returns Observable con el resultado de eliminación.
    */
   deleteCountry(id: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/pais/${id}`);
+    return this.requireSuccess(this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/pais/${id}`));
   }
 
   /**
@@ -105,7 +105,9 @@ export class GeoCatalogService {
    * @returns Observable con los parámetros de departamentos.
    */
   getDepartmentParams(): Observable<DepartmentParamsResponse> {
-    return this.http.get<DepartmentParamsResponse>(`${this.env.apiUrl}/departamento/parametros-departamentos`);
+    return this.requireData(
+      this.http.get<DepartmentParamsResponse>(`${this.env.apiUrl}/departamento/parametros-departamentos`),
+    );
   }
 
   /**
@@ -114,7 +116,7 @@ export class GeoCatalogService {
    * @returns Observable con la lista de departamentos.
    */
   getDepartments(): Observable<DepartmentListResponse> {
-    return this.http.get<DepartmentListResponse>(`${this.env.apiUrl}/departamento`);
+    return this.requireData(this.http.get<DepartmentListResponse>(`${this.env.apiUrl}/departamento`));
   }
 
   /**
@@ -124,7 +126,7 @@ export class GeoCatalogService {
    * @returns Observable con el departamento creado.
    */
   createDepartment(body: CreateDepartmentDTO): Observable<DepartmentResponse> {
-    return this.http.post<DepartmentResponse>(`${this.env.apiUrl}/departamento`, body);
+    return this.requireData(this.http.post<DepartmentResponse>(`${this.env.apiUrl}/departamento`, body));
   }
 
   /**
@@ -135,7 +137,7 @@ export class GeoCatalogService {
    * @returns Observable con el departamento actualizado.
    */
   updateDepartment(id: number, body: UpdateDepartmentDTO): Observable<DepartmentResponse> {
-    return this.http.put<DepartmentResponse>(`${this.env.apiUrl}/departamento/${id}`, body);
+    return this.requireData(this.http.put<DepartmentResponse>(`${this.env.apiUrl}/departamento/${id}`, body));
   }
 
   /**
@@ -145,7 +147,7 @@ export class GeoCatalogService {
    * @returns Observable con el resultado de eliminación.
    */
   deleteDepartment(id: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/departamento/${id}`);
+    return this.requireSuccess(this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/departamento/${id}`));
   }
 
   /**
@@ -154,7 +156,7 @@ export class GeoCatalogService {
    * @returns Observable con los parámetros de ciudades.
    */
   getCityParams(): Observable<CityParamsResponse> {
-    return this.http.get<CityParamsResponse>(`${this.env.apiUrl}/ciudad/parametros-ciudades`);
+    return this.requireData(this.http.get<CityParamsResponse>(`${this.env.apiUrl}/ciudad/parametros-ciudades`));
   }
 
   /**
@@ -163,7 +165,7 @@ export class GeoCatalogService {
    * @returns Observable con la lista de ciudades.
    */
   getCities(): Observable<CityListResponse> {
-    return this.http.get<CityListResponse>(`${this.env.apiUrl}/ciudad`);
+    return this.requireData(this.http.get<CityListResponse>(`${this.env.apiUrl}/ciudad`));
   }
 
   /**
@@ -173,7 +175,7 @@ export class GeoCatalogService {
    * @returns Observable con la ciudad creada.
    */
   createCity(body: CreateCityDTO): Observable<CityResponse> {
-    return this.http.post<CityResponse>(`${this.env.apiUrl}/ciudad`, body);
+    return this.requireData(this.http.post<CityResponse>(`${this.env.apiUrl}/ciudad`, body));
   }
 
   /**
@@ -184,7 +186,7 @@ export class GeoCatalogService {
    * @returns Observable con la ciudad actualizada.
    */
   updateCity(id: number, body: UpdateCityDTO): Observable<CityResponse> {
-    return this.http.put<CityResponse>(`${this.env.apiUrl}/ciudad/${id}`, body);
+    return this.requireData(this.http.put<CityResponse>(`${this.env.apiUrl}/ciudad/${id}`, body));
   }
 
   /**
@@ -194,7 +196,7 @@ export class GeoCatalogService {
    * @returns Observable con el resultado de eliminación.
    */
   deleteCity(id: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/ciudad/${id}`);
+    return this.requireSuccess(this.http.delete<ApiResponse<null>>(`${this.env.apiUrl}/ciudad/${id}`));
   }
 
   /**
@@ -263,5 +265,39 @@ export class GeoCatalogService {
     }
     this.subzones.update((items) => items.filter((x) => x.id !== id));
     return true;
+  }
+
+  /**
+   * @function requireData
+   * @description Rechaza un envelope con success false o sin payload, igual que el resto de administración.
+   * @param source Respuesta HTTP del catálogo geográfico.
+   * @returns Observable con el envelope exitoso.
+   */
+  private requireData<T>(source: Observable<ApiResponse<T>>): Observable<ApiResponse<T>> {
+    return source.pipe(
+      map((res) => {
+        if (!res.success || !res.data) {
+          throw res;
+        }
+        return res;
+      }),
+    );
+  }
+
+  /**
+   * @function requireSuccess
+   * @description Rechaza un envelope de eliminación cuando el backend marca success false.
+   * @param source Respuesta HTTP de la eliminación.
+   * @returns Observable con el envelope exitoso.
+   */
+  private requireSuccess(source: Observable<ApiResponse<null>>): Observable<ApiResponse<null>> {
+    return source.pipe(
+      map((res) => {
+        if (!res.success) {
+          throw res;
+        }
+        return res;
+      }),
+    );
   }
 }

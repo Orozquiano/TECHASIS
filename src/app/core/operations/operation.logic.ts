@@ -51,6 +51,54 @@ export function requiresManualValue(value: string | null | undefined): boolean {
 }
 
 /**
+ * @function resolveTechnicianValue
+ * @description Obtiene el valor del técnico a partir del campo principal y del valor manual.
+ * El valor manual tiene prioridad cuando es un número finito.
+ * @param tarifa Texto escrito en la tarifa del técnico.
+ * @param manual Valor manual capturado en el formulario. Puede no existir.
+ * @returns Monto registrado para el técnico, o 0 si no hay un número usable.
+ */
+export function resolveTechnicianValue(
+  tarifa: string | null | undefined,
+  manual: number | string | null | undefined,
+): number {
+  if (manual !== null && manual !== undefined && manual !== '') {
+    const manualValue = Number(manual);
+    if (Number.isFinite(manualValue)) {
+      return manualValue;
+    }
+  }
+
+  const selected = Number(String(tarifa ?? '').trim().replace(',', '.'));
+  return Number.isFinite(selected) ? selected : 0;
+}
+
+/**
+ * @function resolveCranePlate
+ * @description Resuelve la placa de la grúa elegida en el catálogo o escrita a mano.
+ * @param selected Identificador de la grúa o la opción OTRO.
+ * @param manual Placa digitada cuando la selección es OTRO.
+ * @param gruas Grúas disponibles en el catálogo.
+ * @returns Placa de la grúa, o cadena vacía si no se puede resolver.
+ */
+export function resolveCranePlate(
+  selected: string | null | undefined,
+  manual: string | null | undefined,
+  gruas: ReadonlyArray<{ id: number; placa: string }>,
+): string {
+  if ((selected ?? '').trim().toUpperCase() === 'OTRO') {
+    return (manual ?? '').trim();
+  }
+
+  const id = Number(selected);
+  if (!Number.isFinite(id)) {
+    return '';
+  }
+
+  return gruas.find((grua) => grua.id === id)?.placa ?? '';
+}
+
+/**
  * @function visibleServices
  * @description Limita el listado según el rol demo y el usuario autenticado.
  * @param items Servicios conocidos en la vista.

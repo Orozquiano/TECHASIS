@@ -91,6 +91,11 @@ export interface ServiceRecord {
   placa: string;
 
   /**
+   * @description Placa de la grúa asignada al servicio.
+   */
+  gruaPlaca: string;
+
+  /**
    * @description Teléfono de contacto.
    */
   telefono: string;

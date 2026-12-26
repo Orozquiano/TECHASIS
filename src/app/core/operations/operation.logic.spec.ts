@@ -9,6 +9,8 @@ import {
   parseConciliationFile,
   permanenciaTexto,
   requiresManualValue,
+  resolveCranePlate,
+  resolveTechnicianValue,
   valorAcumulado,
   visibleServices,
 } from './operation.logic';
@@ -20,6 +22,23 @@ describe('operation.logic', () => {
     expect(requiresManualValue('otro')).toBe(true);
     expect(requiresManualValue('3001112233')).toBe(false);
     expect(requiresManualValue('')).toBe(false);
+  });
+
+  it('conserva la tarifa del técnico cuando el valor manual está vacío', () => {
+    expect(resolveTechnicianValue('85000', null)).toBe(85000);
+    expect(resolveTechnicianValue('85000', '')).toBe(85000);
+    expect(resolveTechnicianValue('70000', 90000)).toBe(90000);
+    expect(resolveTechnicianValue('', null)).toBe(0);
+  });
+
+  it('resuelve la placa de la grúa del catálogo o del campo manual', () => {
+    const gruas = [
+      { id: 1, placa: 'ABC123' },
+      { id: 2, placa: 'XYZ789' },
+    ];
+    expect(resolveCranePlate('2', '', gruas)).toBe('XYZ789');
+    expect(resolveCranePlate('OTRO', ' GHI321 ', gruas)).toBe('GHI321');
+    expect(resolveCranePlate('9', '', gruas)).toBe('');
   });
 
   it('muestra todos los servicios al rol administrativo y solo los asignados al técnico', () => {

@@ -23,6 +23,8 @@ import {
   SERVICE_STATUS_LABEL,
   formatDateLabel,
   requiresManualValue,
+  resolveCranePlate,
+  resolveTechnicianValue,
 } from '../../../../core/operations/operation.logic';
 import { GeoCatalogService } from '../../../administration/services/geo-catalog.service';
 import { NewServiceService } from '../../services/new-service.service';
@@ -378,7 +380,7 @@ export class NewServiceComponent implements OnInit {
 
   /**
    * @function guardarServicio
-   * @description Valida el formulario y lo guarda en demo, o informa que el contrato de creación no existe.
+   * @description Valida el formulario y lo guarda en demo, incluyendo grúa y valor del técnico, o informa que el contrato de creación no existe.
    */
   protected guardarServicio(): void {
     this.infoMessage.set(null);
@@ -417,9 +419,10 @@ export class NewServiceComponent implements OnInit {
         ciudad: raw.ciudadDestino ?? '',
         tipoServicio: raw.tipoServicio ?? 'GRUA',
         placa: raw.placaVehiculo ?? '',
+        gruaPlaca: resolveCranePlate(raw.placaGruaSel, raw.placaGruaOtro, this.gruasLista()),
         telefono: raw.telefonoSel === 'OTRO (Pegar número)' ? (raw.telefonoOtro ?? '') : (raw.telefonoSel ?? ''),
         valorAseguradora: (tarifaBase?.valor ?? 0) + Number(raw.otroValor ?? 0),
-        valorTecnico: Number(raw.tarifaTecnicoOtro ?? 0),
+        valorTecnico: resolveTechnicianValue(raw.tarifaTecnicoSel, raw.tarifaTecnicoOtro),
         numFactura: raw.numFactura || null,
         estadoFactura: raw.estadoFactura || 'NO FACTURADO',
         observaciones: raw.observaciones ?? '',

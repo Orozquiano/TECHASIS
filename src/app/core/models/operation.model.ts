@@ -46,6 +46,11 @@ export interface ServiceRecord {
   aseguradora: string;
 
   /**
+   * @description Operadora IKE cuando la aseguradora es IKE. Puede no existir.
+   */
+  operadora: string | null;
+
+  /**
    * @description Identificador del técnico asignado.
    */
   tecnicoId: number;

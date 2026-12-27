@@ -63,6 +63,9 @@
           <p>{{ item.asegurado }} · {{ item.telefono }}</p>
           <p>{{ item.origen }} → {{ item.destino }}, {{ item.ciudad }}</p>
           <p>Autorización {{ item.autorizacion }} · Placa {{ item.placa }}</p>
+          @if (item.operadora) {
+            <p>Operadora {{ item.operadora }}</p>
+          }
           <p>Aseguradora {{ money(item.valorAseguradora) }} · Técnico {{ money(item.valorTecnico) }}</p>
           <p>Factura {{ item.numFactura || 'sin número' }} · {{ item.estadoFactura || 'sin estado' }}</p>
           <p>Evidencias: {{ item.evidencias.length ? item.evidencias.join(', ') : 'ninguna' }}</p>

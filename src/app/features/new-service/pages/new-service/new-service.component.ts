@@ -378,7 +378,7 @@ export class NewServiceComponent implements OnInit {
 
   /**
    * @function guardarServicio
-   * @description Valida el formulario y lo guarda en demo, o informa que el contrato de creación no existe.
+   * @description Valida el formulario y lo guarda en demo, incluyendo la operadora IKE, o informa que el contrato de creación no existe.
    */
   protected guardarServicio(): void {
     this.infoMessage.set(null);
@@ -406,6 +406,8 @@ export class NewServiceComponent implements OnInit {
         hora: raw.horaServicio ?? '',
         asegurado: raw.nombreAsegurado ?? '',
         aseguradora: raw.aseguradora === 'OTRO' ? (raw.aseguradoraOtro || 'OTRO') : (raw.aseguradora ?? ''),
+        operadora:
+          (raw.aseguradora ?? '').toUpperCase() === 'IKE' ? raw.operadoraIke || null : null,
         tecnicoId,
         tecnicoNombre: tecnico
           ? `${tecnico.primerNombre} ${tecnico.primerApellido}`

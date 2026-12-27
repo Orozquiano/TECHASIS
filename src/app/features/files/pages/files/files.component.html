@@ -60,6 +60,9 @@
           <p>Estado {{ statusLabel[item.estado] }} · Creado {{ dateLabel(item.fecha) }}</p>
           <p>Cierre, cancelación o programación {{ dateLabel(item.fechaCierre) }}</p>
           <p>{{ item.aseguradora }} · {{ item.tecnicoNombre }}</p>
+          @if (item.operadora) {
+            <p>Operadora {{ item.operadora }}</p>
+          }
           <p>{{ item.asegurado }} · {{ item.placa }}</p>
           <p>Facturación {{ item.estadoFactura || 'sin estado' }} · {{ item.numFactura || 'sin número' }}</p>
           <p>Aseguradora {{ money(item.valorAseguradora) }} · Técnico {{ money(item.valorTecnico) }}</p>

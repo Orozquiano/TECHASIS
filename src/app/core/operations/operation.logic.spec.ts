@@ -4,6 +4,7 @@ import {
   activeServices,
   buildRanking,
   buildReport,
+  demoManualTechnicianId,
   fileServices,
   matchAuthorizations,
   parseConciliationFile,
@@ -69,6 +70,37 @@ describe('operation.logic', () => {
     expect(ranking.map((row) => row.nombre)).toEqual(['Carlos Pérez', 'Admin Techasis']);
     expect(ranking[0]?.dineroGenerado).toBe(300000);
     expect(ranking[0]).not.toHaveProperty('rentabilidad');
+  });
+
+  it('no mezcla en el ranking a dos técnicos manuales distintos', () => {
+    const firstName = 'Pedro Ruiz';
+    const secondName = 'Ana Díaz';
+    const ranking = buildRanking([
+      {
+        ...DEMO_SERVICES[3],
+        id: 21,
+        registro: 'SR-201',
+        tecnicoId: 0,
+        tecnicoNombre: firstName,
+        valorAseguradora: 100000,
+        valorTecnico: 40000,
+      },
+      {
+        ...DEMO_SERVICES[3],
+        id: 22,
+        registro: 'SR-202',
+        tecnicoId: 0,
+        tecnicoNombre: secondName,
+        valorAseguradora: 200000,
+        valorTecnico: 80000,
+      },
+    ]);
+
+    expect(demoManualTechnicianId(firstName)).toBeLessThan(0);
+    expect(demoManualTechnicianId(firstName)).toBe(demoManualTechnicianId('  pedro ruiz '));
+    expect(demoManualTechnicianId(firstName)).not.toBe(demoManualTechnicianId(secondName));
+    expect(ranking.map((row) => row.nombre)).toEqual([secondName, firstName]);
+    expect(ranking.map((row) => row.dineroGenerado)).toEqual([200000, 100000]);
   });
 
   it('suma solo los valores registrados en el informe', () => {

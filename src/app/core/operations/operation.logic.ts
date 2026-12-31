@@ -235,6 +235,37 @@ export function conciliationResultCsv(
 }
 
 /**
+ * @function demoManualTechnicianId
+ * @description Deriva un identificador negativo y estable para un técnico escrito a mano.
+ * Los técnicos del catálogo usan ids positivos; el 0 agrupaba a todos los OTRO.
+ * @param name Nombre manual del técnico.
+ * @returns Identificador negativo asociado a ese nombre.
+ */
+export function demoManualTechnicianId(name: string): number {
+  const normalized = name.trim().toLowerCase() || 'sin asignar';
+  let hash = 5381;
+
+  for (let index = 0; index < normalized.length; index += 1) {
+    hash = ((hash << 5) + hash + normalized.charCodeAt(index)) | 0;
+  }
+
+  const positive = Math.abs(hash);
+  return positive === 0 ? -1 : -positive;
+}
+
+/**
+ * @function rankingTechnicianKey
+ * @description Elige la clave de agrupación del ranking.
+ * Un técnico de catálogo se agrupa por id. Un técnico manual se agrupa por nombre
+ * para no mezclar a dos personas que hayan quedado con el mismo id no positivo.
+ * @param item Servicio cuyo técnico se agrupa.
+ * @returns Clave numérica de agrupación.
+ */
+function rankingTechnicianKey(item: ServiceRecord): number {
+  return item.tecnicoId > 0 ? item.tecnicoId : demoManualTechnicianId(item.tecnicoNombre);
+}
+
+/**
  * @function buildRanking
  * @description Ordena técnicos por la suma del valor registrado a la aseguradora, de mayor a menor.
  * Solo cuenta servicios finalizados. No calcula rentabilidad.
@@ -252,8 +283,9 @@ export function buildRanking(items: ServiceRecord[], desde?: string, hasta?: str
       continue;
     }
 
-    const current = grouped.get(item.tecnicoId) ?? {
-      tecnicoId: item.tecnicoId,
+    const groupKey = rankingTechnicianKey(item);
+    const current = grouped.get(groupKey) ?? {
+      tecnicoId: groupKey,
       nombre: item.tecnicoNombre,
       servicios: 0,
       dineroGenerado: 0,
@@ -264,7 +296,7 @@ export function buildRanking(items: ServiceRecord[], desde?: string, hasta?: str
     current.servicios += 1;
     current.dineroGenerado += item.valorAseguradora;
     current.valorTecnico += item.valorTecnico;
-    grouped.set(item.tecnicoId, current);
+    grouped.set(groupKey, current);
   }
 
   return [...grouped.values()].sort(

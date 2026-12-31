@@ -21,6 +21,7 @@ import { messageFromHttpError } from '../../../../core/http/api-error';
 import { OperationCatalogService } from '../../../../core/operations/operation-catalog.service';
 import {
   SERVICE_STATUS_LABEL,
+  demoManualTechnicianId,
   formatDateLabel,
   requiresManualValue,
 } from '../../../../core/operations/operation.logic';
@@ -398,8 +399,14 @@ export class NewServiceComponent implements OnInit {
 
     if (!this.contractPending) {
       const raw = this.serviceForm.getRawValue();
-      const tecnicoId = Number(raw.tecnicoSel) || 0;
-      const tecnico = this.tecnicosLista().find((t) => t.id === tecnicoId);
+      const selectedTechnicianId = Number(raw.tecnicoSel);
+      const tecnico = Number.isFinite(selectedTechnicianId)
+        ? this.tecnicosLista().find((t) => t.id === selectedTechnicianId)
+        : undefined;
+      const tecnicoNombre = tecnico
+        ? `${tecnico.primerNombre} ${tecnico.primerApellido}`
+        : (raw.tecnicoOtro || 'Sin asignar');
+      const tecnicoId = tecnico ? tecnico.id : demoManualTechnicianId(tecnicoNombre);
       const tarifaBase = this.tarifasBaseLista().find((t) => String(t.id) === raw.tarifaBaseId);
       const created = this.catalog.addDemoService({
         fecha: raw.fechaServicio ?? '',
@@ -407,9 +414,7 @@ export class NewServiceComponent implements OnInit {
         asegurado: raw.nombreAsegurado ?? '',
         aseguradora: raw.aseguradora === 'OTRO' ? (raw.aseguradoraOtro || 'OTRO') : (raw.aseguradora ?? ''),
         tecnicoId,
-        tecnicoNombre: tecnico
-          ? `${tecnico.primerNombre} ${tecnico.primerApellido}`
-          : (raw.tecnicoOtro || 'Sin asignar'),
+        tecnicoNombre,
         estado: 'pendiente',
         autorizacion: raw.numAutorizacion ?? '',
         origen: raw.origen ?? '',

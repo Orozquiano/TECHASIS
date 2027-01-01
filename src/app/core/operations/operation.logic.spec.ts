@@ -9,11 +9,40 @@ import {
   parseConciliationFile,
   permanenciaTexto,
   requiresManualValue,
+  tarifaAplicaAseguradora,
+  tarifasVisiblesParaAseguradora,
   valorAcumulado,
   visibleServices,
 } from './operation.logic';
 
 describe('operation.logic', () => {
+  it('acepta una tarifa solo cuando pertenece a la aseguradora elegida', () => {
+    const tarifaAxa = {
+      aseguradora: { nombre: 'AXA' },
+      activo: true,
+    };
+    const tarifaInactiva = {
+      aseguradora: { nombre: 'AXA' },
+      activo: false,
+    };
+
+    expect(tarifaAplicaAseguradora(tarifaAxa, 'axa')).toBe(true);
+    expect(tarifaAplicaAseguradora(tarifaAxa, 'BOLIVAR')).toBe(false);
+    expect(tarifaAplicaAseguradora(tarifaAxa, 'OTRO')).toBe(false);
+    expect(tarifaAplicaAseguradora(tarifaAxa, '')).toBe(false);
+    expect(tarifaAplicaAseguradora(tarifaInactiva, 'AXA')).toBe(false);
+    expect(
+      tarifasVisiblesParaAseguradora(
+        [
+          { id: 1, aseguradora: { nombre: 'AXA' }, activo: true },
+          { id: 2, aseguradora: { nombre: 'BOLIVAR' }, activo: true },
+          { id: 3, aseguradora: { nombre: 'AXA' }, activo: false },
+        ],
+        'BOLIVAR',
+      ).map((item) => item.id),
+    ).toEqual([2]);
+  });
+
   it('exige el campo manual cuando la selección es OTRO', () => {
     expect(requiresManualValue('OTRO')).toBe(true);
     expect(requiresManualValue('OTRO (Pegar número)')).toBe(true);

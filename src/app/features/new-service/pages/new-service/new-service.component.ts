@@ -23,6 +23,8 @@ import {
   SERVICE_STATUS_LABEL,
   formatDateLabel,
   requiresManualValue,
+  tarifaAplicaAseguradora,
+  tarifasVisiblesParaAseguradora,
 } from '../../../../core/operations/operation.logic';
 import { GeoCatalogService } from '../../../administration/services/geo-catalog.service';
 import { NewServiceService } from '../../services/new-service.service';
@@ -166,10 +168,15 @@ export class NewServiceComponent implements OnInit {
   );
 
   /**
+   * @description Aseguradora elegida en el formulario, usada para filtrar tarifas.
+   */
+  protected readonly aseguradoraActual = signal('');
+
+  /**
    * @description Tarifas base disponibles para referencia en el servicio.
    */
   protected readonly tarifaBaseOptions = computed<SelectOption[]>(() =>
-    this.tarifasBaseLista().map((tarifa) => ({
+    tarifasVisiblesParaAseguradora(this.tarifasBaseLista(), this.aseguradoraActual()).map((tarifa) => ({
       value: String(tarifa.id),
       label: `${tarifa.aseguradora.nombre} · ${tarifa.descripcion} ($ ${tarifa.valor.toLocaleString('es-CO')})`,
     })),
@@ -263,7 +270,10 @@ export class NewServiceComponent implements OnInit {
     this.cargarDatosIniciales();
 
     this.serviceForm.get('aseguradora')?.valueChanges.subscribe((valor) => {
-      this.handleConditionalValidators(valor ?? '');
+      const aseguradora = valor ?? '';
+      this.aseguradoraActual.set(aseguradora);
+      this.handleConditionalValidators(aseguradora);
+      this.syncTarifaConAseguradora(aseguradora);
     });
     this.bindManualControl('telefonoSel', 'telefonoOtro');
     this.bindManualControl('tecnicoSel', 'tecnicoOtro');
@@ -326,6 +336,23 @@ export class NewServiceComponent implements OnInit {
    */
   protected setAseguradora(aseg: string): void {
     this.serviceForm.patchValue({ aseguradora: aseg });
+  }
+
+  /**
+   * @function syncTarifaConAseguradora
+   * @description Quita la tarifa base cuando ya no pertenece a la aseguradora elegida.
+   * @param aseguradora Aseguradora seleccionada.
+   */
+  private syncTarifaConAseguradora(aseguradora: string): void {
+    const tarifaId = this.serviceForm.get('tarifaBaseId')?.value;
+    if (!tarifaId) {
+      return;
+    }
+
+    const tarifa = this.tarifasBaseLista().find((item) => String(item.id) === tarifaId);
+    if (!tarifa || !tarifaAplicaAseguradora(tarifa, aseguradora)) {
+      this.serviceForm.patchValue({ tarifaBaseId: '' });
+    }
   }
 
   /**
@@ -401,6 +428,11 @@ export class NewServiceComponent implements OnInit {
       const tecnicoId = Number(raw.tecnicoSel) || 0;
       const tecnico = this.tecnicosLista().find((t) => t.id === tecnicoId);
       const tarifaBase = this.tarifasBaseLista().find((t) => String(t.id) === raw.tarifaBaseId);
+      if (raw.tarifaBaseId && (!tarifaBase || !tarifaAplicaAseguradora(tarifaBase, raw.aseguradora))) {
+        this.saving.set(false);
+        this.errorMessage.set('La tarifa base no corresponde a la aseguradora seleccionada.');
+        return;
+      }
       const created = this.catalog.addDemoService({
         fecha: raw.fechaServicio ?? '',
         hora: raw.horaServicio ?? '',
@@ -475,6 +507,7 @@ export class NewServiceComponent implements OnInit {
       placaGruaSel: '',
       estadoServicioSel: '',
     });
+    this.aseguradoraActual.set('');
 
     this.errorMessage.set(null);
     this.infoMessage.set(null);

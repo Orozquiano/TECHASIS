@@ -51,6 +51,46 @@ export function requiresManualValue(value: string | null | undefined): boolean {
 }
 
 /**
+ * @function tarifaAplicaAseguradora
+ * @description Indica si una tarifa base activa pertenece a la aseguradora elegida.
+ * OTRO y una aseguradora vacía no aceptan tarifas de catálogo.
+ * @param tarifa Tarifa con nombre de aseguradora y estado.
+ * @param aseguradora Nombre o código de la aseguradora seleccionada.
+ * @returns true cuando la tarifa puede cobrarse a esa aseguradora.
+ */
+export function tarifaAplicaAseguradora(
+  tarifa: { aseguradora: { nombre: string }; activo: boolean },
+  aseguradora: string | null | undefined,
+): boolean {
+  const selected = (aseguradora ?? '').trim().toUpperCase();
+  if (!selected || selected === 'OTRO' || !tarifa.activo) {
+    return false;
+  }
+
+  return tarifa.aseguradora.nombre.trim().toUpperCase() === selected;
+}
+
+/**
+ * @function tarifasVisiblesParaAseguradora
+ * @description Filtra las tarifas activas que corresponden a la aseguradora.
+ * Sin aseguradora elegida muestra las tarifas activas para no bloquear el orden del formulario.
+ * @param tarifas Catálogo de tarifas base.
+ * @param aseguradora Aseguradora seleccionada. Puede estar vacía.
+ * @returns Tarifas que el formulario puede ofrecer.
+ */
+export function tarifasVisiblesParaAseguradora<
+  T extends { aseguradora: { nombre: string }; activo: boolean },
+>(tarifas: T[], aseguradora: string | null | undefined): T[] {
+  const selected = (aseguradora ?? '').trim();
+  const activas = tarifas.filter((tarifa) => tarifa.activo);
+  if (!selected) {
+    return activas;
+  }
+
+  return activas.filter((tarifa) => tarifaAplicaAseguradora(tarifa, selected));
+}
+
+/**
  * @function visibleServices
  * @description Limita el listado según el rol demo y el usuario autenticado.
  * @param items Servicios conocidos en la vista.
